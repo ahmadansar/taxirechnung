@@ -329,6 +329,14 @@ const de = {
   adminLogin: "Login",
   adminRegistered: "registriert am",
   adminNewRegistrations: "neue Firma wartet auf Freischaltung",
+  oneRide: "Eine Fahrt",
+  multiRides: "Mehrere Fahrten",
+  multiRidesHint: "Sammelrechnung: jede Fahrt mit eigenem Datum und eigener Strecke – alles in einer Rechnung.",
+  rideNo: "Fahrt",
+  date: "Datum",
+  addRide: "Weitere Fahrt hinzufügen",
+  rideNeedsDate: "Bitte bei jeder Fahrt ein Datum eintragen.",
+  servicePeriod: "Leistungszeitraum",
 }
 
 type Dict = typeof de
@@ -656,6 +664,14 @@ const en: Dict = {
   adminLogin: "Login",
   adminRegistered: "registered on",
   adminNewRegistrations: "new company waiting for approval",
+  oneRide: "One ride",
+  multiRides: "Several rides",
+  multiRidesHint: "Collective invoice: every ride with its own date and route – all in one invoice.",
+  rideNo: "Ride",
+  date: "Date",
+  addRide: "Add another ride",
+  rideNeedsDate: "Please enter a date for every ride.",
+  servicePeriod: "Service period",
 }
 
 const dicts = { de, en }

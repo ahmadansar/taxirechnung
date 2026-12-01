@@ -29,6 +29,12 @@ const cases: [string, Invoice][] = [
   mk('cash_paid', [it('Taxifahrt', 1, 251.33, 19)], { payment_method: 'cash', paid: true }),
   mk('small_business', [it('Taxifahrt', 1, 47.0, 7)], {}, true),
   mk('storno', [it('Taxifahrt', -1, 48.5, 7), it('Wartezeit', -3, 4.1, 7)], { kind: 'storno', storno_of: 'x', storno_of_number: 'RE-2026-0010', notes: 'Stornierung der Rechnung Nr. RE-2026-0010' }),
+  mk('collective_rides', [
+    { ...it('Taxifahrt', 1, 24.8, 7), ride: { date: '2026-11-02', from: 'Esslingen Bahnhof', to: 'Flughafen Stuttgart', km: 18 } },
+    { ...it('Taxifahrt', 1, 26.1, 7), ride: { date: '2026-11-04', from: 'Flughafen Stuttgart', to: 'Esslingen Bahnhof', km: 18.5 } },
+    { ...it('Taxifahrt', 1, 95.0, 19), ride: { date: '2026-11-05', from: 'Esslingen', to: 'Heilbronn', km: 62 } },
+    it('Wartezeit', 2, 4.1, 7),
+  ], { payment_method: 'on_account', trip: { date: '2026-11-05', time: '', from: '', to: '', km: null, within_municipality: false, vehicle_plate: 'ES-TX 1', driver: '', passengers: null } }),
   mk('special_chars', [it('Fahrt <Nacht> & "Zuschlag"', 1.5, 13.33, 7)], { reference: '', customer: { company_name: 'Müller & Söhne KG', name: '', street: 'Äußere Str. 1', zip: '70173', city: 'Stuttgart', email: 'r@m.example', vat_id: '' } }),
 ]
 for (const [name, inv] of cases) {

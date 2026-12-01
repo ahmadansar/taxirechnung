@@ -66,7 +66,8 @@ export function PaidButton({ inv, large }: { inv: Invoice; large?: boolean }) {
 export function InvoiceRow({ inv }: { inv: Invoice }) {
   const { t } = useI18n()
   const who = inv.customer ? inv.customer.company_name || inv.customer.name : t('walkInShort')
-  const route = [inv.trip.from, inv.trip.to].filter(Boolean).join(' → ')
+  const rides = inv.items.filter((it) => it.ride).length
+  const route = rides ? `${rides} ${t('multiRides').split(' ')[1] ?? ''}`.trim() : [inv.trip.from, inv.trip.to].filter(Boolean).join(' → ')
   return (
     <div className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0">
       <Link to={`/invoices/${inv.id}`} className="min-w-0 flex-1 active:opacity-60">

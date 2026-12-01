@@ -67,11 +67,21 @@ export interface Customer {
   created_at: string
 }
 
+/** One ride inside a collective invoice (Sammelrechnung) */
+export interface Ride {
+  date: string // YYYY-MM-DD
+  from: string
+  to: string
+  km: number | null
+}
+
 export interface InvoiceItem {
   description: string
   quantity: number
   unit_price_gross: number // in cents
   vat_rate: VatRate
+  /** set when the line is one of several rides (Sammelrechnung) */
+  ride?: Ride
 }
 
 export interface Trip {

@@ -15,6 +15,7 @@ import { store } from '../lib/store'
 import type { Invoice } from '../lib/types'
 import { putInvoice, useInvoice, useInvoices } from '../lib/queries'
 import { isOverdue } from '../lib/reminder'
+import { periodLabel, rideLabel, ridePeriod } from '../lib/rides'
 import { useQueryClient } from '@tanstack/react-query'
 import { buildXRechnung, isB2B, xrechnungFilename, xrechnungMissing } from '../lib/xrechnung'
 
@@ -158,11 +159,23 @@ export default function InvoiceDetail() {
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
             <dt className="text-muted">{t('issueDate')}</dt>
             <dd>{fmtDate(inv.issue_date)}</dd>
-            <dt className="text-muted">{t('serviceDate').split(' (')[0]}</dt>
-            <dd>
-              {fmtDate(inv.trip.date)}
-              {inv.trip.time && `, ${inv.trip.time}`}
-            </dd>
+            {(() => {
+              const p = ridePeriod(inv.items)
+              return p ? (
+                <>
+                  <dt className="text-muted">{t('servicePeriod')}</dt>
+                  <dd>{periodLabel(p)}</dd>
+                </>
+              ) : (
+                <>
+                  <dt className="text-muted">{t('serviceDate').split(' (')[0]}</dt>
+                  <dd>
+                    {fmtDate(inv.trip.date)}
+                    {inv.trip.time && `, ${inv.trip.time}`}
+                  </dd>
+                </>
+              )
+            })()}
             {(inv.trip.from || inv.trip.to) && (
               <>
                 <dt className="text-muted">{t('trip')}</dt>
@@ -190,6 +203,7 @@ export default function InvoiceDetail() {
                   {it.quantity !== 1 && `${String(it.quantity).replace('.', ',')} × `}
                   {it.description}
                   {!inv.seller.small_business && <span className="text-muted"> · {it.vat_rate} %</span>}
+                  {it.ride && <span className="block text-xs text-muted">{rideLabel(it)}</span>}
                 </span>
                 <span className="tabular-nums">{fmtEUR(lineTotal(it))}</span>
               </div>

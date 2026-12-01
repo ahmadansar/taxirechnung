@@ -12,11 +12,23 @@ import type { Customer, InvoiceItem, PartySnapshot, PaymentMethod, Trip, VatRate
 import { matchCustomer } from './Customers'
 
 type RecipientMode = 'customer' | 'walkin' | 'onetime'
+interface RideForm {
+  date: string
+  from: string
+  to: string
+  km: string
+}
 interface ItemForm {
   description: string
   quantity: string
   price: string
   vat_rate: VatRate
+  /** only for "Mehrere Fahrten": this line is a ride with its own date and route */
+  ride?: RideForm
+}
+const parseKm = (s: string) => {
+  const n = parseFloat(s.replace(',', '.'))
+  return Number.isFinite(n) ? n : null
 }
 
 type PriceMode = 'gross' | 'net'
@@ -71,6 +83,8 @@ export default function InvoiceNew() {
   const [kmText, setKmText] = useState('')
   const [vatAuto, setVatAuto] = useState(true)
   const [items, setItems] = useState<ItemForm[]>([newItem('Taxifahrt', 7)])
+  // several rides in one invoice (Sammelrechnung), each with date / from / to
+  const [multi, setMulti] = useState(false)
   // Amount typed incl. VAT (taximeter price) or excl. VAT (VAT is added on top) – remembered on this phone
   const [priceModeState, setPriceModeState] = useState<PriceMode>(loadPriceMode)
   const priceMode: PriceMode = small ? 'gross' : priceModeState
@@ -117,8 +131,15 @@ export default function InvoiceNew() {
         setItems(
           src.items
             .filter((it) => it.quantity > 0)
-            .map((it) => ({ description: it.description, quantity: String(it.quantity).replace('.', ','), price: centsToInput(priceMode === 'net' ? grossToNet(it.unit_price_gross, it.vat_rate) : it.unit_price_gross), vat_rate: it.vat_rate })),
+            .map((it) => ({
+              description: it.description,
+              quantity: String(it.quantity).replace('.', ','),
+              price: centsToInput(priceMode === 'net' ? grossToNet(it.unit_price_gross, it.vat_rate) : it.unit_price_gross),
+              vat_rate: it.vat_rate,
+              ride: it.ride ? { date: todayISO(), from: it.ride.from, to: it.ride.to, km: it.ride.km != null ? String(it.ride.km).replace('.', ',') : '' } : undefined,
+            })),
         )
+        if (src.items.some((it) => it.ride)) setMulti(true)
         setVatAuto(false)
         setPayment(src.payment_method)
         setReference(src.reference)
@@ -139,22 +160,56 @@ export default function InvoiceNew() {
   // ── VAT suggestion (7 % / 19 %) ──
   const suggested = suggestTaxiRate(trip.km, trip.within_municipality)
   useEffect(() => {
-    if (vatAuto) setItems((its) => its.map((it) => ({ ...it, vat_rate: suggested })))
+    if (vatAuto) setItems((its) => its.map((it) => (it.ride ? it : { ...it, vat_rate: suggested })))
   }, [suggested, vatAuto])
 
   const parsedItems: InvoiceItem[] = useMemo(
     () =>
       items.map((it) => ({
-        description: it.description.trim(),
+        description: it.ride ? it.description.trim() || 'Taxifahrt' : it.description.trim(),
         quantity: Number(it.quantity.replace(',', '.')) || 0,
         unit_price_gross: priceMode === 'net' ? netToGross(parseEUR(it.price), it.vat_rate) : parseEUR(it.price),
         vat_rate: small ? 0 : it.vat_rate,
+        ...(it.ride ? { ride: { date: it.ride.date, from: it.ride.from.trim(), to: it.ride.to.trim(), km: parseKm(it.ride.km) } } : {}),
       })),
     [items, small, priceMode],
   )
   const totals = calcTotals(parsedItems, small)
 
   const setItem = (i: number, patch: Partial<ItemForm>) => setItems((its) => its.map((it, j) => (j === i ? { ...it, ...patch } : it)))
+  const setRide = (i: number, patch: Partial<RideForm>) =>
+    setItems((its) =>
+      its.map((it, j) => {
+        if (j !== i || !it.ride) return it
+        const ride = { ...it.ride, ...patch }
+        // 7 % / 19 % per ride from its km (unless the rate was chosen by hand)
+        return { ...it, ride, vat_rate: vatAuto && patch.km !== undefined ? suggestTaxiRate(parseKm(ride.km), trip.within_municipality) : it.vat_rate }
+      }),
+    )
+  const newRide = (date: string): ItemForm => ({ ...newItem('Taxifahrt', suggestTaxiRate(null, trip.within_municipality)), ride: { date, from: '', to: '', km: '' } })
+
+  /** switch between one ride and several rides (Sammelrechnung) */
+  function toggleMulti(on: boolean) {
+    setMulti(on)
+    if (on) {
+      // the ride entered so far becomes the first ride of the list
+      setItems((its) => {
+        const [first, ...rest] = its
+        const firstRide: ItemForm = { ...(first ?? newItem('Taxifahrt', 7)), ride: { date: trip.date, from: trip.from, to: trip.to, km: kmText } }
+        return [firstRide, ...rest]
+      })
+    } else {
+      setItems((its) => {
+        const firstRide = its.find((it) => it.ride)
+        if (firstRide?.ride) {
+          setTrip((tr) => ({ ...tr, date: firstRide.ride!.date, from: firstRide.ride!.from, to: firstRide.ride!.to, km: parseKm(firstRide.ride!.km) }))
+          setKmText(firstRide.ride.km)
+        }
+        const kept = its.filter((it) => !it.ride)
+        return [...(firstRide ? [{ ...firstRide, ride: undefined }] : []), ...kept]
+      })
+    }
+  }
   const filteredCustomers = customers.filter((c) => matchCustomer(c, q)).slice(0, 8)
   const needsInvoiceData = payment === 'transfer' || payment === 'on_account'
 
@@ -163,6 +218,9 @@ export default function InvoiceNew() {
     setError('')
     const valid = parsedItems.filter((it) => it.unit_price_gross !== 0 && it.quantity !== 0)
     if (!valid.length) return setError(t('needItems'))
+    const rides = valid.filter((it) => it.ride)
+    if (multi && rides.some((it) => !it.ride!.date)) return setError(t('rideNeedsDate'))
+    const lastRide = rides.map((it) => it.ride!.date).sort().pop()
     if (!company?.tax_number && !company?.vat_id) return setError(t('needCompanyTax'))
 
     let party: PartySnapshot | null = null
@@ -187,11 +245,14 @@ export default function InvoiceNew() {
         issue_date: issueDate,
         due_date: needsInvoiceData && !paid ? addDays(issueDate, company?.payment_terms_days ?? 14) : null,
         customer: party,
-        trip: { ...trip, from: trip.from.trim(), to: trip.to.trim(), vehicle_plate: trip.vehicle_plate.trim().toUpperCase(), driver: trip.driver.trim() },
+        trip:
+          multi && lastRide
+            ? { ...trip, date: lastRide, time: '', from: '', to: '', km: null, vehicle_plate: trip.vehicle_plate.trim().toUpperCase(), driver: trip.driver.trim() }
+            : { ...trip, from: trip.from.trim(), to: trip.to.trim(), vehicle_plate: trip.vehicle_plate.trim().toUpperCase(), driver: trip.driver.trim() },
         items: valid,
         payment_method: payment,
         paid: isPaid,
-        paid_at: isPaid ? trip.date : null,
+        paid_at: isPaid ? (multi && lastRide ? lastRide : trip.date) : null,
         reference: reference.trim(),
         notes: notes.trim(),
       })
@@ -289,6 +350,17 @@ export default function InvoiceNew() {
           {/* ── Trip ── */}
           <Section title={t('trip')}>
             <Card className="space-y-4">
+              <Segmented<'one' | 'multi'>
+                value={multi ? 'multi' : 'one'}
+                onChange={(v) => toggleMulti(v === 'multi')}
+                options={[
+                  { value: 'one', label: t('oneRide') },
+                  { value: 'multi', label: t('multiRides') },
+                ]}
+              />
+              {multi && <p className="rounded-lg bg-soft px-3 py-2 text-sm text-muted">{t('multiRidesHint')}</p>}
+              {!multi && (
+                <>
               <div className="grid grid-cols-[1fr_7.5rem] gap-3">
                 <Field label={t('serviceDate')}>
                   <Input type="date" required value={trip.date} onChange={(e) => setTrip({ ...trip, date: e.target.value })} />
@@ -303,7 +375,10 @@ export default function InvoiceNew() {
               <Field label={t('to')}>
                 <Input value={trip.to} onChange={(e) => setTrip({ ...trip, to: e.target.value })} placeholder="Flughafen Stuttgart" />
               </Field>
+                </>
+              )}
               <div className="grid grid-cols-2 gap-3">
+                {!multi && (
                 <Field label={t('km')}>
                   <Input
                     inputMode="decimal"
@@ -315,6 +390,7 @@ export default function InvoiceNew() {
                     }}
                   />
                 </Field>
+                )}
                 <Field label={t('passengers')}>
                   <Input
                     inputMode="numeric"
@@ -326,9 +402,11 @@ export default function InvoiceNew() {
               {!small && (
                 <>
                   <Toggle checked={trip.within_municipality} onChange={(v) => setTrip({ ...trip, within_municipality: v })} label={t('withinMunicipality')} />
-                  <p className={cx('rounded-lg px-3 py-2 text-sm', suggested === 7 ? 'bg-ok/10 text-ok' : 'bg-accent/20 text-ink')}>
-                    {suggested === 7 ? t('vatHint7') : t('vatHint19')}
-                  </p>
+                  {!multi && (
+                    <p className={cx('rounded-lg px-3 py-2 text-sm', suggested === 7 ? 'bg-ok/10 text-ok' : 'bg-accent/20 text-ink')}>
+                      {suggested === 7 ? t('vatHint7') : t('vatHint19')}
+                    </p>
+                  )}
                 </>
               )}
               <div className="grid grid-cols-2 gap-3">
@@ -359,7 +437,38 @@ export default function InvoiceNew() {
                 </div>
               )}
               {items.map((it, i) => (
-                <Card key={i} className="space-y-3">
+                <Card key={i} className="space-y-3" data-testid={it.ride ? 'ride-card' : undefined}>
+                  {it.ride && (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[15px] font-semibold">
+                          🚕 {t('rideNo')} {items.slice(0, i + 1).filter((x) => x.ride).length}
+                        </span>
+                        {items.length > 1 && (
+                          <button type="button" aria-label={t('delete')} onClick={() => setItems(items.filter((_, j) => j !== i))} className="flex h-10 w-10 items-center justify-center text-muted">
+                            <IconTrash />
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-[1fr_5.5rem] gap-3">
+                        <Field label={t('date')}>
+                          <Input type="date" required value={it.ride.date} onChange={(e) => setRide(i, { date: e.target.value })} />
+                        </Field>
+                        <Field label={t('km')}>
+                          <Input inputMode="decimal" value={it.ride.km} onChange={(e) => setRide(i, { km: e.target.value })} />
+                        </Field>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label={t('from')}>
+                          <Input value={it.ride.from} onChange={(e) => setRide(i, { from: e.target.value })} placeholder="Bahnhof" />
+                        </Field>
+                        <Field label={t('to')}>
+                          <Input value={it.ride.to} onChange={(e) => setRide(i, { to: e.target.value })} placeholder="Flughafen" />
+                        </Field>
+                      </div>
+                    </>
+                  )}
+                  {!it.ride && (
                   <div className="flex items-end gap-2">
                     <Field label={t('description')} className="flex-1">
                       <Input value={it.description} onChange={(e) => setItem(i, { description: e.target.value })} />
@@ -370,10 +479,13 @@ export default function InvoiceNew() {
                       </button>
                     )}
                   </div>
-                  <div className={cx('grid gap-3', small ? 'grid-cols-[5rem_1fr]' : 'grid-cols-[4.5rem_1fr_5.5rem]')}>
+                  )}
+                  <div className={cx('grid gap-3', it.ride ? (small ? 'grid-cols-1' : 'grid-cols-[1fr_5.5rem]') : small ? 'grid-cols-[5rem_1fr]' : 'grid-cols-[4.5rem_1fr_5.5rem]')}>
+                    {!it.ride && (
                     <Field label={t('qty')}>
                       <Input inputMode="decimal" value={it.quantity} onChange={(e) => setItem(i, { quantity: e.target.value })} />
                     </Field>
+                    )}
                     <Field label={priceMode === 'net' ? t('priceNet') : t('priceGross')}>
                       <Input
                         inputMode="decimal"
@@ -409,6 +521,22 @@ export default function InvoiceNew() {
                   )}
                 </Card>
               ))}
+              {multi && (
+                <button
+                  type="button"
+                  data-testid="add-ride"
+                  onClick={() => setItems((its) => {
+                    const lastRide = [...its].reverse().find((x) => x.ride)
+                    const idx = its.lastIndexOf(lastRide as ItemForm)
+                    const next = newRide(lastRide?.ride?.date || todayISO())
+                    // new ride goes right after the last ride (extras stay at the end)
+                    return idx >= 0 ? [...its.slice(0, idx + 1), next, ...its.slice(idx + 1)] : [...its, next]
+                  })}
+                  className="flex min-h-12 w-full items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-bg"
+                >
+                  + {t('addRide')}
+                </button>
+              )}
               <div className="flex flex-wrap gap-2">
                 {[
                   ['Taxifahrt', t('quickTaxi')],

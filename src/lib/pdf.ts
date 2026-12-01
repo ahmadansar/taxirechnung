@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf'
 import { fmtDate, fmtEUR, isSmallInvoice, lineTotal } from './money'
 import type { Invoice } from './types'
 import { accountHolder } from './qr'
+import { isMultiRide, periodLabel, rideLabel, ridePeriod } from './rides'
 
 const L = 20 // left margin (mm)
 const R = 190 // right edge
@@ -84,8 +85,10 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   const info: [string, string][] = [
     ['Rechnungs-Nr.', inv.number],
     ['Rechnungsdatum', fmtDate(inv.issue_date)],
-    ['Leistungsdatum', fmtDate(inv.trip.date)],
   ]
+  const period = isMultiRide(inv) ? ridePeriod(inv.items) : null
+  if (period && period.start !== period.end) info.push(['Leistungszeitraum', periodLabel(period)])
+  else info.push(['Leistungsdatum', fmtDate(period ? period.end : inv.trip.date)])
   if (inv.reference) info.push(['Kostenstelle/Ref.', inv.reference])
   if (inv.kind === 'storno' && inv.storno_of_number) info.push(['Storno zu', inv.storno_of_number])
   if (inv.due_date && !inv.paid && inv.kind === 'invoice' && (inv.payment_method === 'transfer' || inv.payment_method === 'on_account'))
@@ -113,9 +116,13 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   const t = inv.trip
   font('normal', 9.5)
   const tripRows: [string, string][] = []
-  tripRows.push(['Fahrt am', fmtDate(t.date) + (t.time ? `, ${t.time} Uhr` : '')])
-  if (t.from) tripRows.push(['Von', t.from])
-  if (t.to) tripRows.push(['Nach', t.to])
+  if (period) {
+    tripRows.push(['Fahrten', `${inv.items.filter((it) => it.ride).length} Fahrten (Einzelaufstellung unten)`])
+  } else {
+    tripRows.push(['Fahrt am', fmtDate(t.date) + (t.time ? `, ${t.time} Uhr` : '')])
+    if (t.from) tripRows.push(['Von', t.from])
+    if (t.to) tripRows.push(['Nach', t.to])
+  }
   const extra = [
     t.km != null && !Number.isNaN(t.km) ? `${String(t.km).replace('.', ',')} km` : '',
     t.passengers ? `${t.passengers} Pers.` : '',
@@ -159,7 +166,9 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   font('normal', 9.5)
   inv.items.forEach((it, i) => {
     const desc = doc.splitTextToSize(it.description || '–', cols.qty - cols.desc - 14)
-    ensure(desc.length * 4.6 + 2)
+    // the PDF standard font has no arrow glyph → use a dash
+    const sub = it.ride ? (doc.splitTextToSize(rideLabel(it).replace(/→/g, '–'), cols.qty - cols.desc - 4) as string[]) : []
+    ensure(desc.length * 4.6 + sub.length * 4 + 2)
     font('normal', 9.5)
     ink()
     doc.text(String(i + 1), cols.pos + 1, y)
@@ -168,7 +177,16 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
     doc.text(eur(it.unit_price_gross), cols.unit, y, { align: 'right' })
     if (!s.small_business) doc.text(`${it.vat_rate} %`, cols.vat, y, { align: 'right' })
     doc.text(eur(lineTotal(it)), cols.total, y, { align: 'right' })
-    y += desc.length * 4.6 + 1.5
+    y += desc.length * 4.6
+    if (sub.length) {
+      font('normal', 8.5)
+      grey()
+      doc.text(sub, cols.desc, y - 0.6)
+      y += sub.length * 4
+      font('normal', 9.5)
+      ink()
+    }
+    y += 1.5
     doc.setDrawColor(225, 225, 220)
     doc.line(L, y - 2.5, R, y - 2.5)
   })

@@ -3,6 +3,19 @@
 // Self-contained (no app imports besides types) so it can be validated in tests.
 import type { Company, Invoice, PartySnapshot } from './types'
 
+// collective invoice helpers (kept local so this file stays self-contained for the validation tests)
+const deDate = (iso: string) => iso.split('-').reverse().join('.')
+const rideLabel = (it: Invoice['items'][number]) => {
+  const r = it.ride
+  if (!r) return ''
+  const route = [r.from, r.to].filter((x) => x && x.trim()).join(' → ')
+  return [deDate(r.date), route, r.km != null ? `${String(r.km).replace('.', ',')} km` : ''].filter(Boolean).join(' · ')
+}
+const ridePeriod = (items: Invoice['items']) => {
+  const d = items.map((it) => it.ride?.date).filter((x): x is string => !!x).sort()
+  return d.length ? { start: d[0], end: d[d.length - 1] } : null
+}
+
 export const XRECHNUNG_ID = 'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0'
 const PEPPOL_PROCESS = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
 
@@ -45,6 +58,8 @@ interface Line {
   net: number // cents, line net amount
   rate: number
   cat: 'S' | 'E' | 'Z'
+  /** ride date for collective invoices (line period BG-26) */
+  day?: string
 }
 
 /** Splits each VAT group's net amount onto its lines so the lines add up exactly (BR-CO-10, BR-S-08). */
@@ -54,7 +69,9 @@ function buildLines(inv: Invoice, sign: number): Line[] {
     const rate = small ? 0 : it.vat_rate
     const gross = Math.round(it.quantity * it.unit_price_gross) * sign
     return {
-      name: it.description || 'Taxifahrt',
+      // collective invoice: date and route of each ride in the item name (BT-153) + line period
+      name: it.ride ? `${it.description || 'Taxifahrt'} ${rideLabel(it)}` : it.description || 'Taxifahrt',
+      day: it.ride?.date,
       qty: Math.abs(it.quantity),
       net: rate === 0 ? gross : Math.round((gross * 100) / (100 + rate)),
       rate,
@@ -109,7 +126,8 @@ export function buildXRechnung(inv: Invoice): string {
       </ram:SpecifiedLineTradeAgreement>
       <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="C62">${price(l.qty)}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
       <ram:SpecifiedLineTradeSettlement>
-        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${l.cat}</ram:CategoryCode><ram:RateApplicablePercent>${l.rate}</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${l.cat}</ram:CategoryCode><ram:RateApplicablePercent>${l.rate}</ram:RateApplicablePercent></ram:ApplicableTradeTax>${l.day ? `
+        <ram:BillingSpecifiedPeriod><ram:StartDateTime>${dt(l.day)}</ram:StartDateTime><ram:EndDateTime>${dt(l.day)}</ram:EndDateTime></ram:BillingSpecifiedPeriod>` : ''}
         <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>${amt(l.net)}</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
       </ram:SpecifiedLineTradeSettlement>
     </ram:IncludedSupplyChainTradeLineItem>`,
@@ -131,6 +149,12 @@ export function buildXRechnung(inv: Invoice): string {
     .join('')
 
   const dueDate = inv.due_date ?? inv.issue_date
+  // collective invoice: service period from the first to the last ride (BG-14)
+  const period = ridePeriod(inv.items)
+  const periodXml = period
+    ? `
+      <ram:BillingSpecifiedPeriod><ram:StartDateTime>${dt(period.start)}</ram:StartDateTime><ram:EndDateTime>${dt(period.end)}</ram:EndDateTime></ram:BillingSpecifiedPeriod>`
+    : ''
   const terms =
     due !== 0
       ? `
@@ -195,7 +219,7 @@ export function buildXRechnung(inv: Invoice): string {
         <ram:Information>${esc(pmText)}</ram:Information>${pmCode === '58' ? `
         <ram:PayeePartyCreditorFinancialAccount><ram:IBANID>${esc(s.iban.replace(/\s/g, '').toUpperCase())}</ram:IBANID><ram:AccountName>${esc((s.account_holder ?? '').trim() || s.name)}</ram:AccountName></ram:PayeePartyCreditorFinancialAccount>${s.bic.trim() ? `
         <ram:PayeeSpecifiedCreditorFinancialInstitution><ram:BICID>${esc(s.bic.replace(/\s/g, '').toUpperCase())}</ram:BICID></ram:PayeeSpecifiedCreditorFinancialInstitution>` : ''}` : ''}
-      </ram:SpecifiedTradeSettlementPaymentMeans>${taxXml}${terms}
+      </ram:SpecifiedTradeSettlementPaymentMeans>${taxXml}${periodXml}${terms}
       <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
         <ram:LineTotalAmount>${amt(net)}</ram:LineTotalAmount>
         <ram:TaxBasisTotalAmount>${amt(net)}</ram:TaxBasisTotalAmount>

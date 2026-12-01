@@ -60,8 +60,12 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   )
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('rounded-2xl border border-line bg-card p-4', className)}>{children}</div>
+export function Card({ children, className, ...rest }: { children: ReactNode; className?: string; 'data-testid'?: string }) {
+  return (
+    <div className={cx('rounded-2xl border border-line bg-card p-4', className)} {...rest}>
+      {children}
+    </div>
+  )
 }
 
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {

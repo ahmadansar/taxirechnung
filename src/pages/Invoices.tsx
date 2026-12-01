@@ -13,7 +13,7 @@ type Filter = 'all' | 'open' | 'paid'
 function matches(i: Invoice, q: string) {
   if (!q) return true
   const c = i.customer
-  const hay = [i.number, c?.company_name, c?.name, c?.city, c?.email, i.trip.from, i.trip.to, i.trip.date.split('-').reverse().join('.'), i.reference, i.trip.vehicle_plate, i.trip.driver]
+  const hay = [i.number, c?.company_name, c?.name, c?.city, c?.email, i.trip.from, i.trip.to, i.trip.date.split('-').reverse().join('.'), i.reference, i.trip.vehicle_plate, i.trip.driver, ...i.items.map((it) => (it.ride ? `${it.ride.from} ${it.ride.to}` : ''))]
     .join(' ')
     .toLowerCase()
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))
