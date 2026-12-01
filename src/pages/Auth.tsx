@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { IconCar } from '../components/icons'
 import { Button, ErrorText, Field, Input, Segmented } from '../components/ui'
 import { LegalLinks } from './Legal'
+import { authLinkError } from '../lib/authLink'
 import { useI18n, type Lang } from '../lib/i18n'
 import { useSession } from '../lib/session'
 import { seedDemo } from '../lib/seed'
@@ -95,6 +96,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </Field>
+        {authLinkError && !error && !info && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{t('resetLinkInvalid')}</p>}
         <ErrorText>{error}</ErrorText>
         {info && <p className="rounded-xl bg-ok/10 px-3 py-2 text-sm text-ok">{info}</p>}
         <Button type="submit" block disabled={busy}>

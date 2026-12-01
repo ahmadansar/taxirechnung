@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { BankConnectionSection } from '../components/BankConnection'
 import { TermsCheckbox, termsStamp } from '../components/TermsConsent'
 import { JoinWithCode, TeamSection } from '../components/Team'
@@ -44,7 +44,7 @@ const empty: Form = {
 
 export default function CompanyPage({ setup }: { setup?: boolean }) {
   const { t, te, lang, setLang } = useI18n()
-  const { company, user, setCompany, refresh } = useSession()
+  const { company, user, setCompany, refresh, isAdmin } = useSession()
   const nav = useNavigate()
   const [f, setF] = useState<Form>(() => {
     if (company) {
@@ -325,6 +325,11 @@ export default function CompanyPage({ setup }: { setup?: boolean }) {
 
         <div className="mt-8 space-y-5">
           {!setup && <BankConnectionSection />}
+          {!setup && isAdmin && (
+            <Link to="/admin" className="flex min-h-12 items-center justify-between rounded-2xl border border-line bg-card px-4 text-[15px] font-semibold">
+              🛡 {t('adminTitle')} <span className="text-muted">›</span>
+            </Link>
+          )}
           {!setup && <TeamSection />}
           {languageSection}
           {!setup && (

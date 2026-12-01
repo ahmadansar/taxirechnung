@@ -12,10 +12,12 @@ import { keys, useBankConnection, useCustomers, useInvoices } from '../lib/queri
 import { daysOverdue, levelTitle, nextLevel, overdueByUrgency, reminderDue } from '../lib/reminder'
 import { useIsOwner, useSession } from '../lib/session'
 import { store } from '../lib/store'
+import { useAdminCompanies } from './Admin'
 
 export default function Dashboard() {
   const { t, te, lang } = useI18n()
-  const { company, setCompany } = useSession()
+  const { company, setCompany, isAdmin } = useSession()
+  const pendingCompanies = (useAdminCompanies(isAdmin).data ?? []).filter((c) => !c.approved_at && c.invoice_count === 0)
   const isOwner = useIsOwner()
   const qc = useQueryClient()
   const invoicesQ = useInvoices()
@@ -133,6 +135,12 @@ export default function Dashboard() {
         <Link to="/invoices/new" className="mb-6 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent text-[17px] font-bold text-accent-ink">
           <IconPlus /> {t('newInvoice')}
         </Link>
+
+        {pendingCompanies.length > 0 && (
+          <Link to="/admin" className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-accent bg-accent/15 px-4 py-3 text-[15px] font-semibold">
+            🛡 {pendingCompanies.length} {t('adminNewRegistrations')} <span>›</span>
+          </Link>
+        )}
 
         {overdue.length > 0 && (
           <Section title={`${t('needsAttention')} (${overdue.length})`}>

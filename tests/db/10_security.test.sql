@@ -8,15 +8,35 @@ insert into auth.users values
   ('a0000000-0000-0000-0000-000000000001', 'owner-a@test'),
   ('a0000000-0000-0000-0000-000000000002', 'driver-a@test'),
   ('b0000000-0000-0000-0000-000000000001', 'owner-b@test'),
-  ('c0000000-0000-0000-0000-000000000001', 'stranger@test')
+  ('c0000000-0000-0000-0000-000000000001', 'stranger@test'),
+  ('d0000000-0000-0000-0000-000000000001', 'operator@test')
 on conflict do nothing;
+insert into platform_admins(user_id) values ('d0000000-0000-0000-0000-000000000001') on conflict do nothing;
 
 set role authenticated;
 
 -- ── owner A creates a company, a customer and invoices ──
 select test.login('a0000000-0000-0000-0000-000000000001');
-insert into companies(name, invoice_prefix, tax_number, iban) values ('Taxi A', 'RE', '1/2/3', 'DE89370400440532013000');
+insert into companies(name, invoice_prefix, tax_number, iban, approved_at) values ('Taxi A', 'RE', '1/2/3', 'DE89370400440532013000', now());
 select id as a_id from companies \gset
+
+-- ── approval: a new company cannot work until the operator approves it ──
+select test.ok((select approved_at from companies where id = :'a_id') is null, 'new company starts unapproved (self-approval on insert ignored)');
+select test.throws($$update companies set approved_at = now()$$, 'Betreiber', 'owner cannot approve own company');
+select test.throws(format($$insert into customers(company_id, name) values (%L, 'Zu früh')$$, :'a_id'), 'row-level security', 'unapproved: no customers');
+select test.throws(format($$select issue_invoice(jsonb_build_object('company_id', %L, 'kind', 'invoice', 'issue_date', '2026-11-02',
+  'payment_method', 'cash', 'trip', '{}'::jsonb, 'items', '[]'::jsonb, 'totals', '{"gross": 100}'::jsonb))$$, :'a_id'), 'forbidden', 'unapproved: no invoices');
+select test.throws($$select create_invite()$$, 'forbidden', 'unapproved: no driver invites');
+select test.throws($$select * from admin_companies()$$, 'forbidden', 'owner is not an operator');
+select test.throws(format($$select admin_set_approved(%L, true)$$, :'a_id'), 'forbidden', 'owner cannot call the approval function');
+update companies set name = 'Taxi A' where id = :'a_id';
+select test.ok((select count(*) from companies) = 1, 'unapproved owner still sees and edits own company');
+
+select test.login('d0000000-0000-0000-0000-000000000001');
+select test.ok((select count(*) from admin_companies() where approved_at is null) = 1, 'operator sees the pending registration');
+select admin_set_approved(:'a_id', true);
+select test.ok((select approved_at from admin_companies() where id = :'a_id') is not null, 'operator approves');
+select test.login('a0000000-0000-0000-0000-000000000001');
 update companies set account_holder = 'Ahmed Sumbul GbR' where id = :'a_id';
 select test.ok((select role from company_members where user_id = auth.uid()) = 'owner', 'creator becomes owner');
 insert into customers(company_id, name) values (:'a_id', 'Hotel Krone');
@@ -81,6 +101,10 @@ select test.throws(format($$select accept_invite(%L)$$, :'code'), 'ungültig', '
 
 -- ── tenant B ──
 insert into companies(name, invoice_prefix, tax_number) values ('Taxi B', 'TB', '9/9/9');
+select id as b_id from companies \gset
+select test.login('d0000000-0000-0000-0000-000000000001');
+select admin_set_approved(:'b_id', true);
+select test.login('b0000000-0000-0000-0000-000000000001');
 select test.ok((select count(*) from companies) = 1, 'tenant B sees only its own company');
 select test.ok((select count(*) from invoices) = 0, 'tenant B sees no invoices of A');
 select test.ok((select count(*) from customers) = 0, 'tenant B sees no customers of A');
@@ -104,6 +128,19 @@ delete from company_members where user_id = 'a0000000-0000-0000-0000-00000000000
 select test.ok((select count(*) from company_members) = 1, 'owner can remove the driver');
 select test.login('a0000000-0000-0000-0000-000000000002');
 select test.ok((select count(*) from invoices) = 0, 'removed driver loses access');
+
+-- ── operator rejects a pending registration, cannot delete working companies ──
+select test.login('c0000000-0000-0000-0000-000000000001');
+insert into companies(name, tax_number) values ('Fake Taxi', '0/0/0');
+select id as c_id from companies \gset
+select test.login('d0000000-0000-0000-0000-000000000001');
+select admin_reject(:'c_id');
+select test.ok((select count(*) from admin_companies() where id = :'c_id') = 0, 'operator rejects a pending registration');
+select test.throws(format($$select admin_reject(%L)$$, :'a_id'), 'Nur nicht freigeschaltete', 'approved companies cannot be rejected');
+select admin_set_approved(:'b_id', false);
+select test.login('b0000000-0000-0000-0000-000000000001');
+select test.ok((select count(*) from customers) = 0 and (select count(*) from companies) = 1, 'blocked company keeps only its own company row');
+select test.throws(format($$insert into customers(company_id, name) values (%L, 'x')$$, :'b_id'), 'row-level security', 'blocked company cannot work');
 
 -- ── anonymous: only the public pay page ──
 reset role;

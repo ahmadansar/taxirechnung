@@ -12,6 +12,8 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- remember login links (password reset / email confirmation) before the app changes the URL -->
+    <script>window.__authHash = location.hash</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

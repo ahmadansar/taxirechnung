@@ -25,6 +25,8 @@ export interface Company {
   /** when the company accepted terms of use + AVV, and which version */
   terms_accepted_at?: string | null
   terms_version?: string
+  /** set by the app operator; until then the company cannot work (cloud only) */
+  approved_at?: string | null
   small_business: boolean // Kleinunternehmer § 19 UStG
   invoice_prefix: string // e.g. "RE"
   payment_terms_days: number
@@ -190,4 +192,20 @@ export type InvoiceDraft = Omit<
 export interface User {
   id: string
   email: string
+}
+
+/** Operator view of a registered company (approval list) */
+export interface AdminCompany {
+  id: string
+  name: string
+  owner_name: string
+  city: string
+  email: string
+  phone: string
+  tax_number: string
+  vat_id: string
+  login_email: string
+  created_at: string
+  approved_at: string | null
+  invoice_count: number
 }

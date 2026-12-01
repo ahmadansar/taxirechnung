@@ -134,12 +134,29 @@ Tests: `deno test --allow-read tests/bank_test.ts` (bank file parsing + matching
 
 1. **Your details**: fill `src/legal/operator.ts` (name, address, email, phone, VAT status), then `npm run build` and upload. Missing fields are shown in red in the Impressum.
 2. **Database update**: run the latest `supabase/schema.sql` in Supabase → SQL Editor (safe to run again; it only adds what's missing).
-3. **Supabase Pro plan** (about $25/month): daily backups and no pausing after a week of inactivity. The free plan has neither, which is not acceptable for paying customers.
+3. **Supabase plan**: the free plan pauses after 7 days without activity (the `keep-alive` GitHub Action prevents that) and has no daily backups – use the ZIP backup in the app; Pro (about $25/month) once paying customers rely on it.
 4. **Own email sender** (Supabase → Authentication → Emails → SMTP, e.g. your GoDaddy mailbox): needed for password reset and for turning "Confirm email" back on.
 5. **Password rule**: Authentication → Policies → minimum length 8.
 6. **AVV with your providers**: accept the Supabase DPA (Dashboard → Organization → Legal Documents) and GoDaddy's Data Processing Addendum.
 7. **Your own business**: register a Gewerbe for the software service, and invoice your customers (the app can be used for that too).
 8. Have a lawyer check the legal texts and a Steuerberater check the invoice template once. The texts are templates, not legal advice.
+
+## New companies: approval by the operator
+
+Anyone can create a login, but a new company only works after the operator approves it
+(the database enforces this: no customers, invoices, archive or driver invites before approval).
+
+- Make an account an operator once (SQL Editor):
+  `insert into public.platform_admins(user_id) select id from auth.users where email = 'operator@example.com';`
+- The operator sees new registrations on the start screen and under **Firma → Firmen freischalten**:
+  approve, reject (deletes a registration without invoices) or block/unblock a company.
+
+## Password reset
+
+The reset link opens the app on a "new password" screen. Supabase setup:
+
+- **Authentication → URL Configuration**: Site URL `https://rechnung.altbachertaxi.de`, Redirect URLs `https://rechnung.altbachertaxi.de/**`
+- **Authentication → Emails → SMTP Settings**: own sender (e.g. a cPanel mailbox `noreply@…`, port 465), because the built-in sender only delivers to the project team.
 
 ## Build commands
 

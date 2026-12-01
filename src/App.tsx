@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, MemoryRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { IconDoc, IconGear, IconHome, IconPlus, IconUsers } from './components/icons'
 import { cx } from './components/ui'
@@ -21,6 +21,10 @@ import LegalPage from './pages/Legal'
 import { AcceptTermsPage } from './components/TermsConsent'
 import { TERMS_VERSION } from './legal/operator'
 import { useLiveSync } from './lib/queries'
+import { clearAuthErrorHash, recoveryLink } from './lib/authLink'
+import AdminPage from './pages/Admin'
+import PendingPage from './pages/Pending'
+import ResetPasswordPage from './pages/ResetPassword'
 
 function BottomNav() {
   const { t } = useI18n()
@@ -88,9 +92,24 @@ function Gate() {
 }
 
 function Main() {
-  const { ready, user, company } = useSession()
+  const { ready, user, company, isAdmin, refresh } = useSession()
   useLiveSync(!!company)
   const { t } = useI18n()
+  // password reset: the email link opens the app → choose a new password first
+  const [recovering, setRecovering] = useState(recoveryLink)
+  useEffect(() => {
+    clearAuthErrorHash()
+    return store.onAuthEvent?.((e) => e === 'PASSWORD_RECOVERY' && setRecovering(true))
+  }, [])
+  if (recovering)
+    return (
+      <ResetPasswordPage
+        onDone={async () => {
+          setRecovering(false)
+          await refresh()
+        }}
+      />
+    )
   if (!ready) return <div className="p-10 text-center text-muted">{t('loading')}</div>
   if (!user)
     return (
@@ -100,6 +119,14 @@ function Main() {
       </Routes>
     )
   if (!company) return <CompanyPage setup />
+  // new company: waits until the operator approves it (null = pending; undefined = old database)
+  if (company.approved_at === null)
+    return (
+      <Routes>
+        {isAdmin && <Route path="/admin" element={<AdminPage />} />}
+        <Route path="*" element={<PendingPage />} />
+      </Routes>
+    )
   // terms_version is undefined only while the database update (schema.sql) has not been run yet
   if (company.role !== 'driver' && company.terms_version !== undefined && company.terms_version !== TERMS_VERSION) return <AcceptTermsPage />
   return (
@@ -117,6 +144,7 @@ function Main() {
         <Route path="/settings" element={<CompanyPage />} />
         <Route path="/bank" element={company.role === 'driver' ? <Navigate to="/" replace /> : <BankImport />} />
         <Route path="/pay/:token" element={<PayPreview />} />
+        {isAdmin && <Route path="/admin" element={<AdminPage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <BottomNav />

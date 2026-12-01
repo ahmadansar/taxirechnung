@@ -136,7 +136,7 @@ const agb: Block[] = [
   {
     h: '§ 3 Registrierung und Zugang',
     p: [
-      'Der Vertrag kommt mit der Registrierung und der Bestätigung dieser Bedingungen zustande. Der Kunde muss wahrheitsgemäße Angaben machen und seine Zugangsdaten geheim halten. Er haftet für Handlungen, die über sein Konto vorgenommen werden, soweit er dies zu vertreten hat.',
+      'Nach der Registrierung und der Bestätigung dieser Bedingungen prüft der Anbieter die Angaben und schaltet das Unternehmen frei; der Vertrag kommt mit der Freischaltung zustande. Ein Anspruch auf Freischaltung besteht nicht. Der Anbieter kann den Zugang sperren, wenn der Kunde gegen diese Bedingungen verstößt. Der Kunde muss wahrheitsgemäße Angaben machen und seine Zugangsdaten geheim halten. Er haftet für Handlungen, die über sein Konto vorgenommen werden, soweit er dies zu vertreten hat.',
     ],
   },
   {

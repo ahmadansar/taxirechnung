@@ -1,7 +1,7 @@
 // Cloud store: Supabase (Postgres + Auth). See supabase/schema.sql.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { todayISO } from '../money'
-import type { BankConnection, BankSyncResult, Company, Customer, Invoice, Member, PayInfo, Role } from '../types'
+import type { AdminCompany, BankConnection, BankSyncResult, Company, Customer, Invoice, Member, PayInfo, Role } from '../types'
 import { buildInvoice, buildStorno } from './common'
 import type { Store } from './types'
 
@@ -77,7 +77,34 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
       await sb.auth.signOut()
     },
     async resetPassword(email) {
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+      // the link in the email opens the app again; App.tsx then shows "set new password"
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname })
+      err(error)
+    },
+    async updatePassword(password) {
+      const { error } = await sb.auth.updateUser({ password })
+      err(error)
+    },
+    onAuthEvent(cb) {
+      const { data } = sb.auth.onAuthStateChange((event) => cb(event))
+      return () => data.subscription.unsubscribe()
+    },
+
+    async isPlatformAdmin() {
+      const { data, error } = await sb.rpc('is_platform_admin')
+      return !error && data === true
+    },
+    async adminCompanies() {
+      const { data, error } = await sb.rpc('admin_companies')
+      err(error)
+      return (data ?? []) as AdminCompany[]
+    },
+    async adminSetApproved(companyId, approved) {
+      const { error } = await sb.rpc('admin_set_approved', { p_company: companyId, p_approved: approved })
+      err(error)
+    },
+    async adminReject(companyId) {
+      const { error } = await sb.rpc('admin_reject', { p_company: companyId })
       err(error)
     },
 
@@ -91,7 +118,7 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
       return companyCache
     },
     async saveCompany(c) {
-      const payload = strip(c as Row, ['id', 'created_at', 'last_backup_at', 'role'])
+      const payload = strip(c as Row, ['id', 'created_at', 'last_backup_at', 'role', 'approved_at'])
       const existing = companyCache ?? (await store.getCompany())
       const q = existing
         ? sb.from('companies').update(payload).eq('id', existing.id).select('*').single()

@@ -123,6 +123,7 @@ export const localStore: Store = {
       id: prev?.id ?? uid(),
       created_at: prev?.created_at ?? new Date().toISOString(),
       last_backup_at: prev?.last_backup_at ?? null,
+      approved_at: prev?.approved_at ?? new Date().toISOString(), // demo: no approval step
     }
     db.companies[u.id] = company
     save()

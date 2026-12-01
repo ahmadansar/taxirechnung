@@ -9,6 +9,8 @@ interface Session {
   company: Company | null
   refresh: () => Promise<void>
   setCompany: (c: Company) => void
+  /** app operator: may approve new companies */
+  isAdmin: boolean
 }
 const SessionCtx = createContext<Session>(null as unknown as Session)
 
@@ -16,12 +18,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [company, setCompany] = useState<Company | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
 
   const refresh = useCallback(async () => {
     const u = await store.getUser()
     queryClient.clear() // never show cached data of a previous login
     setUser(u)
     setCompany(u ? await store.getCompany().catch(() => null) : null)
+    setIsAdmin(u && store.isPlatformAdmin ? await store.isPlatformAdmin().catch(() => false) : false)
     setReady(true)
   }, [])
 
@@ -30,7 +34,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [refresh])
 
   return (
-    <SessionCtx.Provider value={{ ready, user, company, refresh, setCompany }}>{children}</SessionCtx.Provider>
+    <SessionCtx.Provider value={{ ready, user, company, refresh, setCompany, isAdmin }}>{children}</SessionCtx.Provider>
   )
 }
 

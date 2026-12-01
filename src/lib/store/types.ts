@@ -1,4 +1,4 @@
-import type { BankConnection, BankSyncResult, Company, Customer, Invoice, InvoiceDraft, Member, PayInfo, User } from '../types'
+import type { AdminCompany, BankConnection, BankSyncResult, Company, Customer, Invoice, InvoiceDraft, Member, PayInfo, User } from '../types'
 
 export interface SignUpResult {
   user: User | null
@@ -13,6 +13,16 @@ export interface Store {
   signIn(email: string, password: string): Promise<User>
   signOut(): Promise<void>
   resetPassword(email: string): Promise<void>
+  /** after opening the reset link: set the new password (cloud only) */
+  updatePassword?(password: string): Promise<void>
+  /** 'PASSWORD_RECOVERY' when the reset link was opened (cloud only); returns unsubscribe */
+  onAuthEvent?(cb: (event: string) => void): () => void
+
+  // ── Operator: approve new companies (cloud only) ──
+  isPlatformAdmin?(): Promise<boolean>
+  adminCompanies?(): Promise<AdminCompany[]>
+  adminSetApproved?(companyId: string, approved: boolean): Promise<void>
+  adminReject?(companyId: string): Promise<void>
 
   getCompany(): Promise<Company | null>
   saveCompany(c: Omit<Company, 'id' | 'created_at'> & { id?: string }): Promise<Company>
