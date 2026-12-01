@@ -8,7 +8,7 @@ Invoice app for taxi companies in Germany. It's a mobile web app (PWA): it runs 
   <img src="docs/screenshots/reminder.png" width="250" alt="Payment reminder for approval">
 </p>
 
-Live at [rechnung.altbachertaxi.de](https://rechnung.altbachertaxi.de), used by Altbacher Taxi.
+Live at [meinerechnungs.de](https://meinerechnungs.de), used by Altbacher Taxi.
 
 **Stack:** React 19 · TypeScript · Vite · Tailwind · TanStack Query · Supabase (Postgres, Auth, Row Level Security, Storage, Edge Functions) · Vitest · Playwright · Docker Compose · GitHub Actions
 
@@ -155,7 +155,7 @@ Anyone can create a login, but a new company only works after the operator appro
 
 The reset link opens the app on a "new password" screen. Supabase setup:
 
-- **Authentication → URL Configuration**: Site URL `https://rechnung.altbachertaxi.de`, Redirect URLs `https://rechnung.altbachertaxi.de/**`
+- **Authentication → URL Configuration**: Site URL `https://meinerechnungs.de`, Redirect URLs `https://meinerechnungs.de/**` and `https://rechnung.altbachertaxi.de/**` (old address, still used by older payment links)
 - **Authentication → Emails → SMTP Settings**: own sender (e.g. a cPanel mailbox `noreply@…`, port 465), because the built-in sender only delivers to the project team.
 
 ## Build commands

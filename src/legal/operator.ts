@@ -12,7 +12,7 @@ export const OPERATOR = {
   phone: '0176 82239961',
   vatId: 'DE356716314', // USt-IdNr., falls vorhanden – sonst leer lassen
   smallBusiness: false, // Kleinunternehmer nach § 19 UStG?
-  website: 'https://rechnung.altbachertaxi.de',
+  website: 'https://meinerechnungs.de',
   contentResponsible: 'Irfan Ahmed, Ahmed & Sumbul GbR, Wilhelmstraße 33, 73776 Altbach',
   permit: 'Genehmigung für den Verkehr mit Taxen nach § 47 PBefG; Genehmigungs- und Aufsichtsbehörde: Landratsamt Esslingen, Straßenverkehrsamt, 73728 Esslingen am Neckar',
   supervisoryAuthority:
