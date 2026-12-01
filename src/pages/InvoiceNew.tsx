@@ -188,6 +188,16 @@ export default function InvoiceNew() {
     )
   const newRide = (date: string): ItemForm => ({ ...newItem('Taxifahrt', suggestTaxiRate(null, trip.within_municipality)), ride: { date, from: '', to: '', km: '' } })
 
+  /** "+ Weitere Fahrt" while entering a normal ride: the ride so far becomes ride 1, ride 2 is added */
+  function addSecondRide() {
+    setMulti(true)
+    setItems((its) => {
+      const [first, ...rest] = its
+      const firstRide: ItemForm = { ...(first ?? newItem('Taxifahrt', 7)), ride: { date: trip.date, from: trip.from, to: trip.to, km: kmText } }
+      return [firstRide, newRide(trip.date), ...rest]
+    })
+  }
+
   /** switch between one ride and several rides (Sammelrechnung) */
   function toggleMulti(on: boolean) {
     setMulti(on)
@@ -521,6 +531,16 @@ export default function InvoiceNew() {
                   )}
                 </Card>
               ))}
+              {!multi && (
+                <button
+                  type="button"
+                  data-testid="add-second-ride"
+                  onClick={addSecondRide}
+                  className="flex min-h-12 w-full items-center justify-center rounded-xl border border-line bg-card text-[15px] font-semibold"
+                >
+                  + {t('addRide')}
+                </button>
+              )}
               {multi && (
                 <button
                   type="button"
