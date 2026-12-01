@@ -337,6 +337,8 @@ const de = {
   addRide: "Weitere Fahrt hinzufügen",
   rideNeedsDate: "Bitte bei jeder Fahrt ein Datum eintragen.",
   servicePeriod: "Leistungszeitraum",
+  lastCustomer: "Letzter Kunde",
+  useCustomer: "Verwenden",
 }
 
 type Dict = typeof de
@@ -672,6 +674,8 @@ const en: Dict = {
   addRide: "Add another ride",
   rideNeedsDate: "Please enter a date for every ride.",
   servicePeriod: "Service period",
+  lastCustomer: "Last customer",
+  useCustomer: "Use",
 }
 
 const dicts = { de, en }

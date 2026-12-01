@@ -7,7 +7,7 @@ import { useI18n } from '../lib/i18n'
 import { addDays, calcTotals, centsToInput, fmtEUR, grossToNet, isSmallInvoice, netToGross, parseEUR, suggestTaxiRate, todayISO } from '../lib/money'
 import { useSession } from '../lib/session'
 import { store } from '../lib/store'
-import { keys, queryClient } from '../lib/queries'
+import { keys, queryClient, useInvoices } from '../lib/queries'
 import type { Customer, InvoiceItem, PartySnapshot, PaymentMethod, Trip, VatRate } from '../lib/types'
 import { matchCustomer } from './Customers'
 
@@ -221,6 +221,12 @@ export default function InvoiceNew() {
     }
   }
   const filteredCustomers = customers.filter((c) => matchCustomer(c, q)).slice(0, 8)
+  // "Letzter Kunde": customer of the most recent invoice → one tap to use again
+  const recent = useInvoices().data
+  const lastCustomer = useMemo(() => {
+    const inv = recent?.find((i) => i.kind === 'invoice' && i.customer_id && customers.some((c) => c.id === i.customer_id))
+    return inv ? (customers.find((c) => c.id === inv.customer_id) ?? null) : null
+  }, [recent, customers])
   const needsInvoiceData = payment === 'transfer' || payment === 'on_account'
 
   async function submit(e: FormEvent) {
@@ -287,6 +293,21 @@ export default function InvoiceNew() {
         <form onSubmit={submit} id="inv-form">
           {/* ── Recipient ── */}
           <Section title={t('recipient')}>
+            {lastCustomer && !customer && !templateNo && (
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-accent bg-accent/15 px-4 py-3" data-testid="last-customer">
+                <div className="min-w-0">
+                  <div className="text-xs text-muted">{t('lastCustomer')}</div>
+                  <div className="truncate text-[15px] font-semibold">{lastCustomer.company_name || lastCustomer.name}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => pickCustomer(lastCustomer)}
+                  className="min-h-11 shrink-0 rounded-xl bg-accent px-4 text-sm font-bold text-accent-ink"
+                >
+                  ✓ {t('useCustomer')}
+                </button>
+              </div>
+            )}
             <Card className="space-y-3">
               <Segmented<RecipientMode>
                 value={mode}
