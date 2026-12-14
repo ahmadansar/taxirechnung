@@ -1,4 +1,4 @@
-// Verfahrensdokumentation nach GoBD (Rz. 151 ff.) für die Rechnungsstellung mit TaxiRechnung.
+// Verfahrensdokumentation nach GoBD (Rz. 151 ff.) für die Rechnungsstellung mit Taxi Rechnung.
 // Vorlage, die das Unternehmen ergänzt (Felder "____"), ausdruckt, unterschreibt und aufbewahrt.
 import { jsPDF } from 'jspdf'
 import { fmtDate } from './money'
@@ -16,7 +16,7 @@ export function verfahrensdokuSections(c: Company): { h: string; p: string[] }[]
         `Unternehmen: ${c.name}, Inhaber/in: ${c.owner_name}, ${c.street}, ${c.zip} ${c.city}`,
         `Steuernummer: ${c.tax_number || '-'}   USt-IdNr.: ${c.vat_id || '-'}   Konzessions-Nr.: ${c.concession_number || '-'}`,
         `Besteuerung: ${c.small_business ? 'Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer auf Rechnungen)' : 'Regelbesteuerung; Personenbeförderung im Taxiverkehr innerhalb der Gemeinde oder bis 50 km mit 7 % (§ 12 Abs. 2 Nr. 10 UStG), sonst 19 %'}`,
-        'Gegenstand dieser Dokumentation ist die Erstellung, Ausgabe, Archivierung und Zahlungsüberwachung von Ausgangsrechnungen für Taxifahrten mit der Web-App "TaxiRechnung" (Software-as-a-Service). Die Erfassung der Bareinnahmen über Taxameter/Kassensystem und die Buchführung sind nicht Teil dieses Verfahrens und gesondert zu dokumentieren.',
+        'Gegenstand dieser Dokumentation ist die Erstellung, Ausgabe, Archivierung und Zahlungsüberwachung von Ausgangsrechnungen für Taxifahrten mit der Web-App "Taxi Rechnung" (Software-as-a-Service). Die Erfassung der Bareinnahmen über Taxameter/Kassensystem und die Buchführung sind nicht Teil dieses Verfahrens und gesondert zu dokumentieren.',
         `Verantwortlich für das Verfahren: ${BLANK}   Gültig ab: ${fmtDate(new Date().toISOString())}`,
       ],
     },
@@ -69,7 +69,7 @@ export function verfahrensdokuSections(c: Company): { h: string; p: string[] }[]
 
 export function buildVerfahrensdoku(c: Company): Blob {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-  doc.setProperties({ title: 'Verfahrensdokumentation Rechnungsstellung', author: c.name, creator: 'TaxiRechnung' })
+  doc.setProperties({ title: 'Verfahrensdokumentation Rechnungsstellung', author: c.name, creator: 'Taxi Rechnung' })
   const L = 20
   const W = 170
   let y = 22
@@ -84,7 +84,7 @@ export function buildVerfahrensdoku(c: Company): Blob {
   doc.text('Verfahrensdokumentation nach GoBD', L, y)
   y += 7
   doc.setFontSize(11)
-  doc.text(`Rechnungsstellung mit TaxiRechnung - ${c.name}`, L, y)
+  doc.text(`Rechnungsstellung mit Taxi Rechnung - ${c.name}`, L, y)
   y += 10
   for (const s of verfahrensdokuSections(c)) {
     ensure(14)

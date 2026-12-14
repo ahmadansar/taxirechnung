@@ -137,7 +137,7 @@ const datenschutz: Block[] = [
 ]
 
 const kontoLoeschen: Block[] = [
-  { p: ['So löschen Sie Ihr Konto bei {{website}} (Web-App und Android-App „TaxiRechnung“ von {{name}}).'] },
+  { p: ['So löschen Sie Ihr Konto bei {{website}} (Web-App und Android-App „Taxi Rechnung“ von {{name}}).'] },
   {
     h: 'In der App',
     list: [
@@ -170,7 +170,7 @@ const agb: Block[] = [
   {
     h: '§ 1 Geltungsbereich',
     p: [
-      'Diese Bedingungen gelten für die Nutzung der Web-App „TaxiRechnung“ (nachfolgend „App“) durch Unternehmer im Sinne von § 14 BGB (nachfolgend „Kunde“). Das Angebot richtet sich nicht an Verbraucher.',
+      'Diese Bedingungen gelten für die Nutzung der Web-App „Taxi Rechnung“ (nachfolgend „App“) durch Unternehmer im Sinne von § 14 BGB (nachfolgend „Kunde“). Das Angebot richtet sich nicht an Verbraucher.',
       'Abweichende Bedingungen des Kunden gelten nur, wenn der Anbieter ihnen ausdrücklich in Textform zustimmt.',
     ],
   },
@@ -260,7 +260,7 @@ const avv: Block[] = [
   {
     h: '1. Gegenstand und Dauer',
     p: [
-      'Der Auftragsverarbeiter verarbeitet personenbezogene Daten im Auftrag des Verantwortlichen im Rahmen der Bereitstellung der App „TaxiRechnung“ gemäß den Nutzungsbedingungen. Die Dauer entspricht der Laufzeit des Nutzungsvertrags.',
+      'Der Auftragsverarbeiter verarbeitet personenbezogene Daten im Auftrag des Verantwortlichen im Rahmen der Bereitstellung der App „Taxi Rechnung“ gemäß den Nutzungsbedingungen. Die Dauer entspricht der Laufzeit des Nutzungsvertrags.',
     ],
   },
   {

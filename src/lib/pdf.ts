@@ -29,7 +29,7 @@ const RED: [number, number, number] = [200, 30, 35]
 export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   const s = inv.seller
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-  doc.setProperties({ title: `Rechnung ${inv.number}`, author: s.name, creator: 'TaxiRechnung' })
+  doc.setProperties({ title: `Rechnung ${inv.number}`, author: s.name, creator: 'Taxi Rechnung' })
   const ink = () => doc.setTextColor(20, 20, 20)
   const grey = () => doc.setTextColor(110, 110, 105)
   const font = (style: 'normal' | 'bold', size: number) => {

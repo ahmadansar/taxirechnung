@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 const de = {
-  appName: 'TaxiRechnung',
+  appName: 'Taxi Rechnung',
   demoBadge: 'Demo – Daten nur auf diesem Gerät',
   // auth
   login: 'Anmelden',
@@ -356,7 +356,7 @@ type Dict = typeof de
 export type TKey = keyof Dict
 
 const en: Dict = {
-  appName: 'TaxiRechnung',
+  appName: 'Taxi Rechnung',
   demoBadge: 'Demo – data stays on this device',
   login: 'Log in',
   register: 'Create account',

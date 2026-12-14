@@ -60,7 +60,7 @@ export function buildReminderPdf(inv: Invoice, level: ReminderLevel, text: strin
   const L = 20
   const R = 190
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-  doc.setProperties({ title: `${levelTitle(level)} ${inv.number}`, author: s.name, creator: 'TaxiRechnung' })
+  doc.setProperties({ title: `${levelTitle(level)} ${inv.number}`, author: s.name, creator: 'Taxi Rechnung' })
   const grey = () => doc.setTextColor(110, 110, 105)
   const ink = () => doc.setTextColor(20, 20, 20)
 

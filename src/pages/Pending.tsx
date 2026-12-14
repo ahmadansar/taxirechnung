@@ -11,7 +11,7 @@ import { LegalLinks } from './Legal'
 export default function PendingPage() {
   const { t } = useI18n()
   const { company, user, refresh, isAdmin } = useSession()
-  const subject = encodeURIComponent(`Freischaltung TaxiRechnung: ${company?.name ?? ''}`)
+  const subject = encodeURIComponent(`Freischaltung Taxi Rechnung: ${company?.name ?? ''}`)
   const body = encodeURIComponent(
     `Hallo,\n\nbitte schalten Sie unser Unternehmen frei:\n${company?.name}\n${company?.street}, ${company?.zip} ${company?.city}\nLogin: ${user?.email}\n\nVielen Dank`,
   )

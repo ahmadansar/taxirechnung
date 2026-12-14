@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => {
             includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
             manifest: {
               id: '/',
-              name: 'TaxiRechnung',
-              short_name: 'TaxiRechnung',
+              name: 'Taxi Rechnung',
+              short_name: 'Taxi Rechnung',
               description: 'Rechnungen für Taxiunternehmen – schnell, GoBD-konform, mobil.',
               lang: 'de',
               start_url: './',

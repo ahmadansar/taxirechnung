@@ -41,7 +41,7 @@ export async function downloadFullBackup(onProgress?: (done: number, total: numb
   zip.file(
     'LIESMICH.txt',
     [
-      `Datensicherung TaxiRechnung – ${company?.name ?? ''} – ${date}`,
+      `Datensicherung Taxi Rechnung – ${company?.name ?? ''} – ${date}`,
       '',
       'Rechnungen/   alle Rechnungen als PDF (archivierte Originale, sofern vorhanden)',
       'XRechnung/    E-Rechnungen (XML) für Geschäftskunden',

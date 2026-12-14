@@ -1,4 +1,4 @@
-# TaxiRechnung in Google Play
+# Taxi Rechnung in Google Play
 
 The Android app is a small wrapper (Trusted Web Activity) around https://meinerechnungs.de.
 It always shows the live website, so **every website update is also an app update**. You only
@@ -28,8 +28,8 @@ Wait until Google confirms the account by email.
    | Field | Value |
    |---|---|
    | Package ID | `de.meinerechnungs.app` (**can never be changed later**) |
-   | App name | `TaxiRechnung` |
-   | Launcher name | `TaxiRechnung` |
+   | App name | `Taxi Rechnung` |
+   | Launcher name | `Taxi Rechnung` |
    | App version | `1.0.0` |
    | App version code | `1` (next upload: 2, 3, …) |
    | Host / Start URL | `meinerechnungs.de` / `/` |
@@ -46,17 +46,17 @@ Wait until Google confirms the account by email.
 
 ## Step 3 – Create the app in Play Console
 
-**Create app** → App name `TaxiRechnung`, language **German – de-DE**, **App**, **Free**, then tick the declarations.
+**Create app** → App name `Taxi Rechnung`, language **German – de-DE**, **App**, **Free**, then tick the declarations.
 
 ### Store listing (Grow → Store presence → Main store listing)
 
-**App name:** TaxiRechnung
+**App name:** Taxi Rechnung
 
 **Short description** (max 80 characters):
 > Rechnungen für Taxiunternehmen: in Sekunden erstellt, GoBD-konform, vom Handy.
 
 **Full description:**
-> TaxiRechnung ist die Rechnungs-App für Taxi- und Mietwagenunternehmen in Deutschland.
+> Taxi Rechnung ist die Rechnungs-App für Taxi- und Mietwagenunternehmen in Deutschland.
 >
 > • Rechnung in Sekunden: Kunde wählen, Strecke und Preis eingeben, fertig
 > • 7 % oder 19 % Umsatzsteuer automatisch nach Strecke (bis 50 km 7 %)
