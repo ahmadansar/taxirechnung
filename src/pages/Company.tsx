@@ -16,6 +16,11 @@ import { useSession } from '../lib/session'
 import { store } from '../lib/store'
 import type { Company } from '../lib/types'
 
+// Automatic bank check (FinTS) asks for the online-banking login and PIN. Off unless the
+// bank-sync Edge Function is deployed and VITE_BANK_SYNC=on is set for the build
+// (also keeps the Play Store app clear of "banking app" review questions).
+const BANK_SYNC = import.meta.env.VITE_BANK_SYNC === 'on'
+
 type Form = Omit<Company, 'id' | 'created_at'>
 
 const empty: Form = {
@@ -326,7 +331,7 @@ export default function CompanyPage({ setup }: { setup?: boolean }) {
         </form>
 
         <div className="mt-8 space-y-5">
-          {!setup && <BankConnectionSection />}
+          {!setup && BANK_SYNC && <BankConnectionSection />}
           {!setup && isAdmin && (
             <Link to="/admin" className="flex min-h-12 items-center justify-between rounded-2xl border border-line bg-card px-4 text-[15px] font-semibold">
               🛡 {t('adminTitle')} <span className="text-muted">›</span>

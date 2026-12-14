@@ -31,6 +31,14 @@ export default defineConfig(({ mode }) => {
               background_color: '#111111',
               theme_color: '#111111',
               categories: ['business', 'finance', 'productivity'],
+              orientation: 'any',
+              prefer_related_applications: false,
+              related_applications: [{ platform: 'play', url: 'https://play.google.com/store/apps/details?id=de.meinerechnungs.app', id: 'de.meinerechnungs.app' }],
+              screenshots: [
+                { src: 'screenshots/1_start.jpg', sizes: '540x960', type: 'image/jpeg', form_factor: 'narrow', label: 'Start: Umsatz und offene Rechnungen' },
+                { src: 'screenshots/2_sammelrechnung.jpg', sizes: '540x960', type: 'image/jpeg', form_factor: 'narrow', label: 'Sammelrechnung mit mehreren Fahrten' },
+                { src: 'screenshots/3_rechnung.jpg', sizes: '540x960', type: 'image/jpeg', form_factor: 'narrow', label: 'Fertige Rechnung' },
+              ],
               icons: [
                 { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
                 { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

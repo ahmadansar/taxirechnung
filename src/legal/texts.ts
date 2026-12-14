@@ -18,6 +18,7 @@ export const LEGAL_TITLES: Record<LegalDoc, string> = {
 }
 
 const OP = `{{name}}, {{street}}, {{zipCity}}`
+const PERSON = OPERATOR.type === 'person'
 
 const SUBPROCESSORS = [
   'Supabase, Inc. – Datenbank, Anmeldung, Dateiablage (Archiv) und Server-Funktionen. Serverstandort: London, Vereinigtes Königreich (Angemessenheitsbeschluss der EU-Kommission). Grundlage: Auftragsverarbeitungsvertrag (DPA) von Supabase mit EU-Standardvertragsklauseln für etwaige Zugriffe aus Drittländern.',
@@ -25,15 +26,24 @@ const SUBPROCESSORS = [
 ]
 
 const impressum: Block[] = [
-  { h: 'Angaben gemäß § 5 DDG', p: ['{{name}}', 'Rechtsform: {{legalForm}}', '{{street}}', '{{zipCity}}', '{{country}}'] },
-  { h: 'Vertreten durch', p: ['Die vertretungsberechtigten Gesellschafter {{representatives}}'] },
-  { h: 'Kontakt', p: ['E-Mail: {{email}}', 'Telefon: {{phone}}', 'Website: {{website}}'] },
-  {
-    h: 'Umsatzsteuer',
-    p: [OPERATOR.vatId ? 'Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {{vatId}}' : OPERATOR.smallBusiness ? 'Kleinunternehmer gemäß § 19 UStG – es wird keine Umsatzsteuer ausgewiesen.' : 'Eine Umsatzsteuer-Identifikationsnummer ist nicht vorhanden.'],
-  },
-  { h: 'Genehmigung und Aufsichtsbehörde', p: ['{{permit}}'] },
-  { h: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', p: ['{{contentResponsible}}'] },
+  ...(PERSON
+    ? [
+        { h: 'Angaben gemäß § 5 DDG', p: ['{{name}}', '{{street}}', '{{zipCity}}', '{{country}}'] },
+        { h: 'Kontakt', p: ['E-Mail: {{email}}', ...(OPERATOR.phone ? ['Telefon: {{phone}}'] : []), 'Website: {{website}}'] },
+        { h: 'Hinweis', p: ['Die App wird von einer Privatperson kostenlos und ohne Werbung angeboten. Es besteht kein gewerbliches Angebot.'] },
+        { h: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', p: ['{{name}}, Anschrift wie oben'] },
+      ]
+    : [
+        { h: 'Angaben gemäß § 5 DDG', p: ['{{name}}', 'Rechtsform: {{legalForm}}', '{{street}}', '{{zipCity}}', '{{country}}'] },
+        { h: 'Vertreten durch', p: ['Die vertretungsberechtigten Gesellschafter {{representatives}}'] },
+        { h: 'Kontakt', p: ['E-Mail: {{email}}', 'Telefon: {{phone}}', 'Website: {{website}}'] },
+        {
+          h: 'Umsatzsteuer',
+          p: [OPERATOR.vatId ? 'Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {{vatId}}' : OPERATOR.smallBusiness ? 'Kleinunternehmer gemäß § 19 UStG – es wird keine Umsatzsteuer ausgewiesen.' : 'Eine Umsatzsteuer-Identifikationsnummer ist nicht vorhanden.'],
+        },
+        { h: 'Genehmigung und Aufsichtsbehörde', p: ['{{permit}}'] },
+        { h: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', p: ['{{contentResponsible}}'] },
+      ]),
   {
     h: 'Verbraucherstreitbeilegung',
     p: ['Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Das Angebot richtet sich ausschließlich an Unternehmer.'],
@@ -51,7 +61,7 @@ const datenschutz: Block[] = [
   { p: [`Stand: ${LEGAL_UPDATED}`] },
   {
     h: '1. Verantwortlicher',
-    p: [`Verantwortlich für die Datenverarbeitung auf dieser Website und für Ihr Nutzerkonto ist: ${OP}, vertreten durch die Gesellschafter {{representatives}}, E-Mail: {{email}}, Telefon: {{phone}}.`],
+    p: [`Verantwortlich für die Datenverarbeitung auf dieser Website und für Ihr Nutzerkonto ist: ${OP}${PERSON ? '' : ', vertreten durch die Gesellschafter {{representatives}}'}, E-Mail: {{email}}${OPERATOR.phone ? ', Telefon: {{phone}}' : ''}.`],
   },
   {
     h: '2. Zwei Rollen: Konto-Daten und Kundendaten der Taxiunternehmen',

@@ -1,7 +1,12 @@
 // Angaben zum Betreiber der App (Anbieter im Sinne von § 5 DDG).
 // ⚠️ Vor dem Verkauf an weitere Taxiunternehmen hier die echten Daten eintragen
 // und neu bauen (npm run build). Leere Felder werden im Impressum rot markiert.
-export const OPERATOR = {
+export const OPERATOR: {
+  /** 'person' = Privatperson (kostenloses, nicht gewerbliches Angebot); 'company' = Unternehmen */
+  type: 'person' | 'company'
+  [k: string]: string | boolean
+} & Record<'name' | 'legalForm' | 'representatives' | 'street' | 'zipCity' | 'country' | 'email' | 'phone' | 'vatId' | 'website' | 'contentResponsible' | 'permit' | 'supervisoryAuthority', string> & { smallBusiness: boolean } = {
+  type: 'company',
   name: 'Ahmed & Sumbul GbR (Altbacher Taxi)', // Firmenname wie im Impressum von altbachertaxi.de
   legalForm: 'Gesellschaft bürgerlichen Rechts (GbR)',
   representatives: 'Baria Sumbul und Irfan Ahmed', // vertretungsberechtigte Gesellschafter
