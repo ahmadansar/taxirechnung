@@ -20,7 +20,11 @@ export function invoiceFilename(inv: Invoice) {
 export interface PdfExtras {
   payUrl?: string | null // link to the customer's payment page (bank details to copy)
   giroQr?: string | null // PNG data URL of the GiroCode (EPC bank transfer QR)
+  /** 'table' (default): like the old Altbacher Taxi app – Datum | Strecke | Netto | MwSt | Brutto per line; 'standard': description + route below */
+  layout?: 'standard' | 'table'
 }
+
+const RED: [number, number, number] = [200, 30, 35]
 
 export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   const s = inv.seller
@@ -116,15 +120,18 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   const t = inv.trip
   font('normal', 9.5)
   const tripRows: [string, string][] = []
+  const tableLayout = (extras.layout ?? 'table') === 'table' // default: table like the old app
   if (period) {
     tripRows.push(['Fahrten', `${inv.items.filter((it) => it.ride).length} Fahrten (Einzelaufstellung unten)`])
+  } else if (tableLayout) {
+    if (t.time) tripRows.push(['Uhrzeit', `${t.time} Uhr`])
   } else {
     tripRows.push(['Fahrt am', fmtDate(t.date) + (t.time ? `, ${t.time} Uhr` : '')])
     if (t.from) tripRows.push(['Von', t.from])
     if (t.to) tripRows.push(['Nach', t.to])
   }
   const extra = [
-    t.km != null && !Number.isNaN(t.km) ? `${String(t.km).replace('.', ',')} km` : '',
+    !tableLayout && t.km != null && !Number.isNaN(t.km) ? `${String(t.km).replace('.', ',')} km` : '',
     t.passengers ? `${t.passengers} Pers.` : '',
     t.vehicle_plate ? `Fahrzeug ${t.vehicle_plate}` : '',
     t.driver ? `Fahrer/in ${t.driver}` : '',
@@ -141,58 +148,136 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   y += 5
 
   // ── Items table ────────────────────────────────────────
-  const cols = { pos: L, desc: L + 9, qty: 128, unit: 153, vat: 166, total: R }
-  const tableHeader = () => {
-    doc.setFillColor(242, 242, 238)
-    doc.rect(L, y - 4.5, R - L, 7, 'F')
-    font('bold', 8.5)
-    ink()
-    doc.text('Pos.', cols.pos + 1, y)
-    doc.text('Beschreibung', cols.desc, y)
-    doc.text('Menge', cols.qty, y, { align: 'right' })
-    doc.text('Einzelpreis', cols.unit, y, { align: 'right' })
-    if (!s.small_business) doc.text('USt', cols.vat, y, { align: 'right' })
-    doc.text('Betrag', cols.total, y, { align: 'right' })
-    y += 7
-  }
-  const ensure = (h: number) => {
-    if (y + h > FOOTER_Y - 8) {
-      doc.addPage()
-      y = 25
-      tableHeader()
+  // Table like the old app: one row per ride with its own date and route, net / VAT / gross per row.
+  const drawTable = () => {
+    const small = s.small_business
+    const tc = { pos: L, date: L + 8, route: L + 29, net: 143, rate: 155, vat: 172, gross: R }
+    const hdr = () => {
+      doc.setFillColor(242, 242, 238)
+      doc.rect(L, y - 4.5, R - L, 7, 'F')
+      font('bold', 8.5)
+      ink()
+      doc.text('Pos.', tc.pos + 1, y)
+      doc.text('Datum', tc.date, y)
+      doc.text('Strecke / Leistung', tc.route, y)
+      if (!small) {
+        doc.text('Netto', tc.net, y, { align: 'right' })
+        doc.text('Satz', tc.rate, y, { align: 'right' })
+        doc.text('MwSt', tc.vat, y, { align: 'right' })
+      }
+      doc.text('Brutto', tc.gross, y, { align: 'right' })
+      y += 7
     }
-  }
-  tableHeader()
-  font('normal', 9.5)
-  inv.items.forEach((it, i) => {
-    const desc = doc.splitTextToSize(it.description || '–', cols.qty - cols.desc - 14)
-    // the PDF standard font has no arrow glyph → use a dash
-    const sub = it.ride ? (doc.splitTextToSize(rideLabel(it).replace(/→/g, '–'), cols.qty - cols.desc - 4) as string[]) : []
-    ensure(desc.length * 4.6 + sub.length * 4 + 2)
-    font('normal', 9.5)
-    ink()
-    doc.text(String(i + 1), cols.pos + 1, y)
-    doc.text(desc, cols.desc, y)
-    doc.text(qty(it.quantity), cols.qty, y, { align: 'right' })
-    doc.text(eur(it.unit_price_gross), cols.unit, y, { align: 'right' })
-    if (!s.small_business) doc.text(`${it.vat_rate} %`, cols.vat, y, { align: 'right' })
-    doc.text(eur(lineTotal(it)), cols.total, y, { align: 'right' })
-    y += desc.length * 4.6
-    if (sub.length) {
-      font('normal', 8.5)
-      grey()
-      doc.text(sub, cols.desc, y - 0.6)
-      y += sub.length * 4
+    const need = (h: number) => {
+      if (y + h > FOOTER_Y - 8) {
+        doc.addPage()
+        y = 25
+        hdr()
+      }
+    }
+    // net per row, adjusted so the rows add up exactly to the VAT totals below
+    const rows = inv.items.map((it) => {
+      const gross = lineTotal(it)
+      const rate = small ? 0 : it.vat_rate
+      return { it, gross, rate, net: rate ? Math.round((gross * 100) / (100 + rate)) : gross }
+    })
+    for (const g of inv.totals.lines) {
+      const members = rows.filter((x) => x.rate === g.rate)
+      const diff = g.net - members.reduce((a, x) => a + x.net, 0)
+      if (diff && members.length) members.reduce((a, b) => (Math.abs(b.net) > Math.abs(a.net) ? b : a)).net += diff
+    }
+    const singleRoute = [t.from, t.to].filter((x) => x && x.trim()).join(' – ')
+    hdr()
+    rows.forEach((row, i) => {
+      const it = row.it
+      const date = it.ride?.date ?? (!period ? t.date : '')
+      let route: string
+      if (it.ride) {
+        route = [[it.ride.from, it.ride.to].filter((x) => x && x.trim()).join(' – ') || it.description, it.ride.km != null ? `${String(it.ride.km).replace('.', ',')} km` : '']
+          .filter(Boolean)
+          .join(' · ')
+      } else if (i === 0 && !period && singleRoute) {
+        route = singleRoute + (t.km != null && !Number.isNaN(t.km) ? ` · ${String(t.km).replace('.', ',')} km` : '')
+      } else {
+        route = (it.quantity !== 1 ? `${qty(it.quantity)} × ` : '') + (it.description || '–')
+      }
+      const lines = doc.splitTextToSize(route, tc.net - 20 - tc.route) as string[]
+      need(lines.length * 4.6 + 2)
       font('normal', 9.5)
       ink()
+      doc.text(String(i + 1), tc.pos + 1, y)
+      doc.text(date ? fmtDate(date) : '', tc.date, y)
+      doc.text(lines, tc.route, y)
+      if (!small) {
+        doc.text(eur(row.net), tc.net, y, { align: 'right' })
+        doc.text(`${row.rate} %`, tc.rate, y, { align: 'right' })
+        doc.text(eur(row.gross - row.net), tc.vat, y, { align: 'right' })
+      }
+      doc.text(eur(row.gross), tc.gross, y, { align: 'right' })
+      y += lines.length * 4.6 + 1.5
+      doc.setDrawColor(225, 225, 220)
+      doc.line(L, y - 2.5, R, y - 2.5)
+    })
+    return need
+  }
+
+  let ensure: (h: number) => void
+  if (tableLayout) {
+    ensure = drawTable()
+  } else {
+    const cols = { pos: L, desc: L + 9, qty: 128, unit: 153, vat: 166, total: R }
+    const tableHeader = () => {
+      doc.setFillColor(242, 242, 238)
+      doc.rect(L, y - 4.5, R - L, 7, 'F')
+      font('bold', 8.5)
+      ink()
+      doc.text('Pos.', cols.pos + 1, y)
+      doc.text('Beschreibung', cols.desc, y)
+      doc.text('Menge', cols.qty, y, { align: 'right' })
+      doc.text('Einzelpreis', cols.unit, y, { align: 'right' })
+      if (!s.small_business) doc.text('USt', cols.vat, y, { align: 'right' })
+      doc.text('Betrag', cols.total, y, { align: 'right' })
+      y += 7
     }
-    y += 1.5
-    doc.setDrawColor(225, 225, 220)
-    doc.line(L, y - 2.5, R, y - 2.5)
-  })
+    ensure = (h: number) => {
+      if (y + h > FOOTER_Y - 8) {
+        doc.addPage()
+        y = 25
+        tableHeader()
+      }
+    }
+    tableHeader()
+    font('normal', 9.5)
+    inv.items.forEach((it, i) => {
+      const desc = doc.splitTextToSize(it.description || '–', cols.qty - cols.desc - 14)
+      // the PDF standard font has no arrow glyph → use a dash
+      const sub = it.ride ? (doc.splitTextToSize(rideLabel(it).replace(/→/g, '–'), cols.qty - cols.desc - 4) as string[]) : []
+      ensure(desc.length * 4.6 + sub.length * 4 + 2)
+      font('normal', 9.5)
+      ink()
+      doc.text(String(i + 1), cols.pos + 1, y)
+      doc.text(desc, cols.desc, y)
+      doc.text(qty(it.quantity), cols.qty, y, { align: 'right' })
+      doc.text(eur(it.unit_price_gross), cols.unit, y, { align: 'right' })
+      if (!s.small_business) doc.text(`${it.vat_rate} %`, cols.vat, y, { align: 'right' })
+      doc.text(eur(lineTotal(it)), cols.total, y, { align: 'right' })
+      y += desc.length * 4.6
+      if (sub.length) {
+        font('normal', 8.5)
+        grey()
+        doc.text(sub, cols.desc, y - 0.6)
+        y += sub.length * 4
+        font('normal', 9.5)
+        ink()
+      }
+      y += 1.5
+      doc.setDrawColor(225, 225, 220)
+      doc.line(L, y - 2.5, R, y - 2.5)
+    })
+  }
   font('normal', 8)
   grey()
-  if (!s.small_business) doc.text('Alle Preise inkl. gesetzlicher Umsatzsteuer.', L, y + 1)
+  if (!s.small_business && !tableLayout) doc.text('Alle Preise inkl. gesetzlicher Umsatzsteuer.', L, y + 1)
 
   // ── Totals ─────────────────────────────────────────────
   y += 3
@@ -217,7 +302,7 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   y += 3
 
   // ── Notes / payment ────────────────────────────────────
-  const notes: string[] = []
+  const notes: (string | { text: string; red: true })[] = []
   if (s.small_business) notes.push('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.')
   if (inv.kind === 'storno') {
     notes.push(`Diese Stornorechnung hebt die Rechnung Nr. ${inv.storno_of_number} vollständig auf.`)
@@ -230,16 +315,18 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
         (s.iban ? ` auf das Konto IBAN ${s.iban}${s.bic ? ' (BIC ' + s.bic + ')' : ''}.` : '.'),
     )
   }
-  if (inv.notes && inv.kind !== 'storno') notes.push(inv.notes)
+  if (inv.notes && inv.kind !== 'storno') notes.push({ text: inv.notes, red: true }) // the company's own note: red
   if (s.footer_note) notes.push(s.footer_note)
   if (!c && isSmallInvoice(tot.gross)) notes.push('Kleinbetragsrechnung gem. § 33 UStDV.')
   font('normal', 9.5)
   ink()
   for (const n of notes) {
-    const lines = doc.splitTextToSize(n, R - L)
+    const red = typeof n !== 'string'
+    const lines = doc.splitTextToSize(red ? n.text : n, R - L)
     ensure(lines.length * 4.6 + 2)
-    font('normal', 9.5)
-    ink()
+    font(red ? 'bold' : 'normal', 9.5)
+    if (red) doc.setTextColor(...RED)
+    else ink()
     doc.text(lines, L, y)
     y += lines.length * 4.6 + 2
   }

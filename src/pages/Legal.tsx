@@ -4,7 +4,7 @@ import { useI18n } from '../lib/i18n'
 import { operatorComplete } from '../legal/operator'
 import { LEGAL_DOCS, LEGAL_TITLES, fillParts, type LegalDoc } from '../legal/texts'
 
-const ORDER: LegalDoc[] = ['impressum', 'datenschutz', 'agb', 'avv']
+const ORDER: LegalDoc[] = ['impressum', 'datenschutz', 'agb', 'avv', 'konto-loeschen']
 
 function Text({ s }: { s: string }) {
   return (
@@ -25,7 +25,7 @@ function Text({ s }: { s: string }) {
 /** Small link row for footers (login page, settings). */
 export function LegalLinks({ className = '' }: { className?: string }) {
   const { t } = useI18n()
-  const label: Record<LegalDoc, string> = { impressum: t('legalImprint'), datenschutz: t('legalPrivacy'), agb: t('legalTerms'), avv: t('legalDpa') }
+  const label: Record<LegalDoc, string> = { impressum: t('legalImprint'), datenschutz: t('legalPrivacy'), agb: t('legalTerms'), avv: t('legalDpa'), 'konto-loeschen': t('delTitle') }
   return (
     <nav className={`flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted ${className}`}>
       {ORDER.map((d) => (

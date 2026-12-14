@@ -104,6 +104,22 @@ export const localStore: Store = {
     load().session = null
     save()
   },
+  async deleteAccount() {
+    const db = load()
+    const uid = db.session
+    if (!uid) return
+    const c = db.companies[uid]
+    if (c && (c.role ?? 'owner') === 'owner') {
+      db.customers = db.customers.filter((x) => x.company_id !== c.id)
+      db.invoices = db.invoices.filter((x) => x.company_id !== c.id)
+      for (const k of Object.keys(db.counters)) if (k.startsWith(c.id + ':')) delete db.counters[k]
+      if (db.bank) delete db.bank[c.id]
+    }
+    delete db.companies[uid]
+    db.users = db.users.filter((u) => u.id !== uid)
+    db.session = null
+    save()
+  },
   async resetPassword() {
     throw new Error('demo_no_reset')
   },

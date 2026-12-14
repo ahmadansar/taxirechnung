@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BankConnectionSection } from '../components/BankConnection'
+import { DeleteAccount } from '../components/DeleteAccount'
 import { TermsCheckbox, termsStamp } from '../components/TermsConsent'
 import { JoinWithCode, TeamSection } from '../components/Team'
 import { LegalLinks } from './Legal'
@@ -152,6 +153,7 @@ export default function CompanyPage({ setup }: { setup?: boolean }) {
           {t('logout')}
         </Button>
       </Card>
+      <DeleteAccount />
     </Section>
   )
 

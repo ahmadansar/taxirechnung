@@ -216,3 +216,11 @@ tests/db/               database security tests
 - Monthly collective invoice for hotels and companies (Sammelrechnung)
 - Native store apps via Capacitor (same code)
 - Sending email from the app (Resend / Supabase Edge Function)
+
+## Android app (Google Play)
+
+The Play Store app is a Trusted Web Activity around https://meinerechnungs.de – see [docs/google-play.md](docs/google-play.md) (account, PWABuilder, store listing, data safety, 12-tester closed test, asset links, account deletion by email). Store graphics: `docs/play-store/`.
+
+## Konto löschen
+
+Settings → Konto → "Konto löschen" (also on the waiting-for-approval screen). Drivers delete only their login; owners delete the whole company (after downloading the backup). Public info page: `/#/legal/konto-loeschen`. Database: `request_account_deletion()` and `delete_my_account()` in `supabase/schema.sql`, migration `20261214000000_account_deletion.sql`.

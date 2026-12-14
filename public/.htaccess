@@ -15,5 +15,7 @@
 </IfModule>
 
 AddType application/manifest+json .webmanifest
+# Android app (Google Play): Digital Asset Links must be served as JSON, no redirect
+AddType application/json .json
 DirectoryIndex index.html
 

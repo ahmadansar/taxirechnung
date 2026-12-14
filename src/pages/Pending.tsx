@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { DeleteAccount } from '../components/DeleteAccount'
 import { Button, Card, Page, TopBar } from '../components/ui'
 import { OPERATOR } from '../legal/operator'
 import { useI18n } from '../lib/i18n'
@@ -52,6 +53,9 @@ export default function PendingPage() {
             {t('logout')}
           </Button>
         </Card>
+        <div className="mt-4">
+          <DeleteAccount />
+        </div>
         <LegalLinks className="mt-6" />
       </Page>
     </>

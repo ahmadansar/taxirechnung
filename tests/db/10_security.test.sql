@@ -154,4 +154,46 @@ select test.ok((public_invoice(:'tok')->>'number') = 'RE-2026-0002', 'pay page w
 select test.ok((public_invoice(:'tok')->>'account_holder') = 'Ahmed Sumbul GbR', 'pay page shows the account holder name');
 select test.ok(public_invoice('short') is null, 'pay page needs the full token');
 reset role;
+-- ── Konto löschen ──
+reset role;
+select count(*) as a_invoices from invoices where company_id = :'a_id' \gset
+select count(*) as a2_created from invoices where created_by = 'a0000000-0000-0000-0000-000000000002' \gset
+set role authenticated;
+-- a driver deletes their login: invoices they wrote stay with the company
+select test.login('a0000000-0000-0000-0000-000000000002');
+select test.ok(request_account_deletion() is null, 'driver: nothing to prepare');
+select delete_my_account();
+reset role;
+select test.ok(:'a2_created'::int > 0, 'driver had written invoices');
+select test.ok(not exists (select 1 from auth.users where id = 'a0000000-0000-0000-0000-000000000002'), 'driver login is deleted');
+select test.ok((select count(*) from invoices where company_id = :'a_id') = :'a_invoices'::int, 'driver''s invoices stay with the company');
+set role authenticated;
+-- owner: protections before the deletion is started
+select test.login('a0000000-0000-0000-0000-000000000001');
+delete from invoices;
+select test.ok((select count(*) from invoices) = :'a_invoices'::int, 'owner still cannot delete invoices directly');
+delete from storage.objects;
+select test.ok((select count(*) from storage.objects) = 1, 'archive cannot be deleted before "Konto löschen"');
+select test.throws($$update companies set deletion_requested_at = now()$$, 'Konto löschen', 'deletion flag only through request_account_deletion');
+select test.throws($$select delete_my_account()$$, 'zuerst', 'owner must start the deletion first');
+select test.ok(request_account_deletion() = :'a_id', 'owner starts the deletion');
+reset role;
+select test.throws(format($$delete from invoices where company_id = %L$$, :'a_id'), 'GoBD', 'invoices stay undeletable outside delete_my_account()');
+set role authenticated;
+-- another company cannot touch A's files even now
+select test.login('b0000000-0000-0000-0000-000000000001');
+delete from storage.objects;
+reset role;
+select test.ok((select count(*) from storage.objects) = 1, 'tenant B cannot delete A''s archive');
+set role authenticated;
+select test.login('a0000000-0000-0000-0000-000000000001');
+delete from storage.objects where bucket_id = 'archive' and name like :'a_id' || '/%';
+select test.ok((select count(*) from storage.objects) = 0, 'owner removes the archived files');
+select delete_my_account();
+reset role;
+select test.ok(not exists (select 1 from companies where id = :'a_id'), 'company A is deleted');
+select test.ok((select count(*) from invoices where company_id = :'a_id') = 0, 'invoices of A are deleted');
+select test.ok((select count(*) from customers where company_id = :'a_id') = 0, 'customers of A are deleted');
+select test.ok(not exists (select 1 from auth.users where id = 'a0000000-0000-0000-0000-000000000001'), 'owner login is deleted');
+select test.ok(exists (select 1 from companies where id = :'b_id'), 'company B is untouched');
 select test.ok(true, 'ALL DATABASE TESTS PASSED');

@@ -85,6 +85,27 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
       const { error } = await sb.auth.updateUser({ password })
       err(error)
     },
+    async deleteAccount() {
+      // owner: marks the company, which allows removing its archived files (see schema.sql)
+      const { data: companyId, error } = await sb.rpc('request_account_deletion')
+      err(error)
+      if (companyId) {
+        const bucket = sb.storage.from('archive')
+        for (let round = 0; round < 100; round++) {
+          const { data: files, error: le } = await bucket.list(companyId as string, { limit: 1000 })
+          err(le)
+          const paths = (files ?? []).filter((f) => f.id).map((f) => `${companyId}/${f.name}`)
+          if (!paths.length) break
+          const { data: removed, error: re } = await bucket.remove(paths)
+          err(re)
+          if (!removed?.length) throw new Error('archive_delete_failed')
+        }
+      }
+      const { error: de } = await sb.rpc('delete_my_account')
+      err(de)
+      companyCache = null
+      await sb.auth.signOut({ scope: 'local' }).catch(() => {}) // the login no longer exists
+    },
     onAuthEvent(cb) {
       const { data } = sb.auth.onAuthStateChange((event) => cb(event))
       return () => data.subscription.unsubscribe()

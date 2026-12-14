@@ -2,7 +2,7 @@
 // Hinweis: Mustertexte – vor dem kommerziellen Einsatz von Anwalt/Steuerberater prüfen lassen.
 import { LEGAL_UPDATED, OPERATOR, TERMS_VERSION } from './operator'
 
-export type LegalDoc = 'impressum' | 'datenschutz' | 'agb' | 'avv'
+export type LegalDoc = 'impressum' | 'datenschutz' | 'agb' | 'avv' | 'konto-loeschen'
 export interface Block {
   h?: string
   p?: string[]
@@ -14,6 +14,7 @@ export const LEGAL_TITLES: Record<LegalDoc, string> = {
   datenschutz: 'Datenschutzerklärung',
   agb: 'Allgemeine Geschäftsbedingungen (Nutzungsbedingungen)',
   avv: 'Vertrag zur Auftragsverarbeitung (AVV) nach Art. 28 DSGVO',
+  'konto-loeschen': 'Konto löschen',
 }
 
 const OP = `{{name}}, {{street}}, {{zipCity}}`
@@ -99,6 +100,7 @@ const datenschutz: Block[] = [
     p: [
       'Konto- und Unternehmensdaten speichern wir für die Dauer des Nutzungsvertrags. Nach Vertragsende stellen wir dem Unternehmen seine Daten zum Export bereit und löschen sie nach 30 Tagen, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen.',
       'Rechnungen unterliegen beim Taxiunternehmen der gesetzlichen Aufbewahrungspflicht von 8 Jahren (§ 14b UStG, § 147 AO). Für deren Aufbewahrung nach Vertragsende ist das Taxiunternehmen selbst verantwortlich (Datensicherung als ZIP in der App).',
+      'Sie können Ihr Konto jederzeit selbst in der App löschen (Firma → Konto → „Konto löschen“); die Daten werden dabei sofort gelöscht. Einzelheiten: {{website}}/#/legal/konto-loeschen',
     ],
   },
   {
@@ -115,6 +117,42 @@ const datenschutz: Block[] = [
     ],
   },
   { h: '12. Sicherheit', p: ['Alle Verbindungen sind per TLS (HTTPS) verschlüsselt. Die Daten jedes Unternehmens sind in der Datenbank durch Zugriffsregeln (Row Level Security) von anderen Unternehmen getrennt.'] },
+  {
+    h: '13. Android-App (Google Play)',
+    p: [
+      'Die Android-App aus dem Google Play Store zeigt dieselbe App wie diese Website an (über den Browser Chrome auf Ihrem Gerät). Die App selbst erhebt keine zusätzlichen Daten und verlangt keine besonderen Berechtigungen; es gelten die Angaben in dieser Datenschutzerklärung.',
+      'Für das Herunterladen der App verarbeitet Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland, als eigener Verantwortlicher Daten nach seinen eigenen Datenschutzbestimmungen (policies.google.com/privacy).',
+    ],
+  },
+]
+
+const kontoLoeschen: Block[] = [
+  { p: ['So löschen Sie Ihr Konto bei {{website}} (Web-App und Android-App „TaxiRechnung“ von {{name}}).'] },
+  {
+    h: 'In der App',
+    list: [
+      'Anmelden und unten auf „Firma“ tippen.',
+      'Ganz unten unter „Konto“ auf „Konto löschen“ tippen.',
+      'Als Inhaber: zuerst die komplette Sicherung (ZIP) herunterladen und bestätigen, dass Sie Ihre Rechnungen gesichert haben.',
+      'LÖSCHEN eingeben und „Endgültig löschen“ tippen.',
+    ],
+  },
+  {
+    h: 'Ohne App',
+    p: ['Schreiben Sie von der E-Mail-Adresse Ihres Kontos an {{email}} mit dem Betreff „Konto löschen“. Wir löschen das Konto innerhalb von 30 Tagen und bestätigen Ihnen die Löschung per E-Mail.'],
+  },
+  {
+    h: 'Was gelöscht wird',
+    list: [
+      'Inhaber eines Unternehmens: der Zugang, die Firmendaten, alle Kunden, Rechnungen, archivierten Rechnungsdateien, Einladungscodes und eine gespeicherte Bankverbindung – sofort und vollständig. Fahrer verlieren den Zugriff auf das Unternehmen.',
+      'Fahrer: der Zugang. Rechnungen, die Sie geschrieben haben, gehören dem Unternehmen und bleiben dort.',
+      'Nicht gelöscht werden Server-Protokolle unseres Hosters und unseres Datenbankanbieters; diese werden automatisch nach spätestens 30 Tagen gelöscht (siehe Datenschutzerklärung).',
+    ],
+  },
+  {
+    h: 'Aufbewahrungspflicht',
+    p: ['Rechnungen müssen 8 Jahre aufbewahrt werden (§ 14b UStG, § 147 AO). Diese Pflicht liegt beim Taxiunternehmen. Laden Sie deshalb vor dem Löschen die komplette Sicherung herunter – nach dem Löschen können wir keine Daten wiederherstellen.'],
+  },
 ]
 
 const agb: Block[] = [
@@ -263,7 +301,7 @@ const avv: Block[] = [
   },
 ]
 
-export const LEGAL_DOCS: Record<LegalDoc, Block[]> = { impressum, datenschutz, agb, avv }
+export const LEGAL_DOCS: Record<LegalDoc, Block[]> = { impressum, datenschutz, agb, avv, 'konto-loeschen': kontoLoeschen }
 
 /** Replace {{key}} with operator values; returns parts so missing values can be highlighted. */
 export function fillParts(text: string): { text: string; missing?: boolean }[] {

@@ -17,6 +17,8 @@ export interface Store {
   updatePassword?(password: string): Promise<void>
   /** 'PASSWORD_RECOVERY' when the reset link was opened (cloud only); returns unsubscribe */
   onAuthEvent?(cb: (event: string) => void): () => void
+  /** "Konto löschen": driver → only the login; owner → the company with all data and the login */
+  deleteAccount(): Promise<void>
 
   // ── Operator: approve new companies (cloud only) ──
   isPlatformAdmin?(): Promise<boolean>
