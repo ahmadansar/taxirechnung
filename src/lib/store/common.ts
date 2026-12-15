@@ -1,3 +1,4 @@
+import { appBaseUrl } from '../native'
 import { calcTotals } from '../money'
 import type { Company, Invoice, InvoiceDraft } from '../types'
 
@@ -13,8 +14,7 @@ export function randomToken() {
 
 /** Public link the customer opens to pay (works for any host / sub-folder). */
 export function payLinkFor(token: string) {
-  const base = window.location.origin + window.location.pathname
-  return `${base}?pay=${token}`
+  return `${appBaseUrl()}?pay=${token}`
 }
 
 export const formatInvoiceNumber = (prefix: string, year: string, n: number) =>

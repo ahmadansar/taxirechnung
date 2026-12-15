@@ -1,3 +1,4 @@
+import { isNative } from '../lib/native'
 // Proposal → human approval: the app drafts the reminder, the user checks/edits it and only then sends it.
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -56,7 +57,7 @@ export default function ReminderPage() {
   }
   function preview() {
     const blob = pdf()
-    if (inArtifact()) return downloadBlob(blob, reminderFilename(inv!, level))
+    if (inArtifact() || isNative) return downloadBlob(blob, reminderFilename(inv!, level))
     const url = URL.createObjectURL(blob)
     if (!window.open(url, '_blank')) downloadBlob(blob, reminderFilename(inv!, level))
     setTimeout(() => URL.revokeObjectURL(url), 60_000)

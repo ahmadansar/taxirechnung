@@ -11,9 +11,16 @@
     "build:demo": "vite build --mode demo",
     "sync-shared": "mkdir -p supabase/functions/_shared && cp src/lib/bank.ts supabase/functions/_shared/bank.ts",
     "test": "vitest run",
-    "test:db": "bash tests/db/run.sh"
+    "test:db": "bash tests/db/run.sh",
+    "build:native": "npm run sync-shared && tsc -b && vite build --mode native",
+    "cap:sync": "npm run build:native && cap sync"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.2",
     "@supabase/supabase-js": "^2.118.0",
     "@tanstack/react-query": "^5.105.1",
     "jspdf": "^4.2.1",
@@ -24,6 +31,7 @@
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.19.2",
     "@types/qrcode": "^1.5.6",
@@ -38,5 +46,8 @@
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

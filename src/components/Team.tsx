@@ -1,3 +1,4 @@
+import { appBaseUrl } from '../lib/native'
 import { useEffect, useState } from 'react'
 import { useI18n } from '../lib/i18n'
 import { useSession } from '../lib/session'
@@ -7,7 +8,7 @@ import type { Member } from '../lib/types'
 import { useConfirm } from './Confirm'
 import { Badge, Button, Card, ErrorText, Field, Input, Section } from './ui'
 
-const appUrl = () => window.location.origin + window.location.pathname
+const appUrl = appBaseUrl
 
 /** Owner: see the team, invite drivers with a code, remove drivers. */
 export function TeamSection() {

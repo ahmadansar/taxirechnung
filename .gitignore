@@ -28,3 +28,4 @@ out/
 
 # local build settings (Supabase URL + publishable key for the live build)
 .env.production
+dist-native

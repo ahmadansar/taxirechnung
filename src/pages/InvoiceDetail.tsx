@@ -1,3 +1,4 @@
+import { isNative } from '../lib/native'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useConfirm } from '../components/Confirm'
@@ -100,7 +101,7 @@ export default function InvoiceDetail() {
     }
   }
   function preview() {
-    if (inArtifact()) return downloadBlob(pdf(), invoiceFilename(inv!))
+    if (inArtifact() || isNative) return downloadBlob(pdf(), invoiceFilename(inv!))
     const url = URL.createObjectURL(pdf())
     if (!window.open(url, '_blank')) downloadBlob(pdf(), invoiceFilename(inv!))
     setTimeout(() => URL.revokeObjectURL(url), 60_000)

@@ -128,16 +128,16 @@ const datenschutz: Block[] = [
   },
   { h: '12. Sicherheit', p: ['Alle Verbindungen sind per TLS (HTTPS) verschlüsselt. Die Daten jedes Unternehmens sind in der Datenbank durch Zugriffsregeln (Row Level Security) von anderen Unternehmen getrennt.'] },
   {
-    h: '13. Android-App (Google Play)',
+    h: '13. Smartphone-Apps aus den App-Stores',
     p: [
-      'Die Android-App aus dem Google Play Store zeigt dieselbe App wie diese Website an (über den Browser Chrome auf Ihrem Gerät). Die App selbst erhebt keine zusätzlichen Daten und verlangt keine besonderen Berechtigungen; es gelten die Angaben in dieser Datenschutzerklärung.',
-      'Für das Herunterladen der App verarbeitet Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland, als eigener Verantwortlicher Daten nach seinen eigenen Datenschutzbestimmungen (policies.google.com/privacy).',
+      'Die Apps aus den App-Stores enthalten dieselbe Anwendung wie diese Website und nutzen dieselbe Datenbank. Sie erheben keine zusätzlichen Daten, enthalten keine Werbung und keine Analyse- oder Tracking-Dienste und verlangen keine besonderen Berechtigungen. PDF-Dateien und Sicherungen werden nur kurzzeitig im App-Speicher Ihres Geräts abgelegt, um sie über das Teilen-Menü an eine von Ihnen gewählte App (z. B. E-Mail, WhatsApp, Dateien) zu übergeben. Im Übrigen gelten die Angaben in dieser Datenschutzerklärung.',
+      'Für das Herunterladen der Apps verarbeiten die Store-Betreiber als eigene Verantwortliche Daten nach ihren eigenen Datenschutzbestimmungen: Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland (policies.google.com/privacy), und Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Irland (apple.com/legal/privacy).',
     ],
   },
 ]
 
 const kontoLoeschen: Block[] = [
-  { p: ['So löschen Sie Ihr Konto bei {{website}} (Web-App und Android-App „Taxi Rechnung“ von {{name}}).'] },
+  { p: ['So löschen Sie Ihr Konto bei {{website}} (Web-App und Smartphone-Apps „Taxi Rechnung“ von {{name}}).'] },
   {
     h: 'In der App',
     list: [

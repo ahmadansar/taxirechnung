@@ -1,0 +1,4 @@
+# keep Unix line endings for scripts that run on Linux / macOS (GitHub Actions)
+gradlew text eol=lf
+*.sh text eol=lf
+*.gradle text eol=lf

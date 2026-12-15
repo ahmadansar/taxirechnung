@@ -217,9 +217,9 @@ tests/db/               database security tests
 - Native store apps via Capacitor (same code)
 - Sending email from the app (Resend / Supabase Edge Function)
 
-## Android app (Google Play)
+## Store apps (Google Play + App Store)
 
-The Play Store app is a Trusted Web Activity around https://meinerechnungs.de – see [docs/google-play.md](docs/google-play.md) (account, PWABuilder, store listing, data safety, 12-tester closed test, asset links, account deletion by email). Store graphics: `docs/play-store/`.
+The store apps (Android + iPhone) are built with Capacitor from the same code (`npm run build:native`, `capacitor.config.ts`, folders `android/` and `ios/`) on GitHub Actions – see [docs/app-stores.md](docs/app-stores.md) (accounts, signing keys as GitHub secrets, store listings, data safety / app privacy, 12-tester closed test, account deletion by email). Store graphics: `docs/play-store/`, `docs/app-store/`. Capacitor CLI needs Node 24.
 
 ## Konto löschen
 

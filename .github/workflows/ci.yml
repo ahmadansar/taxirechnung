@@ -9,11 +9,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run sync-shared && npx tsc -b
       - run: npm test
       - run: npm run build   # without Supabase keys → demo build, proves it compiles
+      - run: npm run build:native && npx cap sync   # store-app files (Android / iPhone)
 
   database:
     name: Database (schema, migrations, security)
@@ -36,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 24, cache: npm }
       - run: npm ci && npm run sync-shared
       - uses: denoland/setup-deno@v2
         with: { deno-version: v2.x }

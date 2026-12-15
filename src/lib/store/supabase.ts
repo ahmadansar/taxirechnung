@@ -1,3 +1,4 @@
+import { appBaseUrl } from '../native'
 // Cloud store: Supabase (Postgres + Auth). See supabase/schema.sql.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { todayISO } from '../money'
@@ -60,7 +61,7 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: appBaseUrl() },
       })
       if (error) throw new Error(error.message)
       const u = data.session?.user
@@ -78,7 +79,7 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
     },
     async resetPassword(email) {
       // the link in the email opens the app again; App.tsx then shows "set new password"
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname })
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: appBaseUrl() })
       err(error)
     },
     async updatePassword(password) {

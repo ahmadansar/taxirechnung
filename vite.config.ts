@@ -6,8 +6,10 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // `npm run build`       -> normal installable PWA (dist/)
 // `npm run build:demo`  -> one self-contained HTML file in demo mode (dist-demo/)
+// `npm run build:native` -> files for the Android / iPhone apps (Capacitor, dist-native/), no service worker
 export default defineConfig(({ mode }) => {
   const demo = mode === 'demo'
+  const native = mode === 'native'
   return {
     // relative paths: works on any host or sub-folder (e.g. example.de/rechnung/)
     base: './',
@@ -16,7 +18,9 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       demo
         ? viteSingleFile()
-        : VitePWA({
+        : native
+          ? null
+          : VitePWA({
             registerType: 'autoUpdate',
             includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
             manifest: {
@@ -51,6 +55,6 @@ export default defineConfig(({ mode }) => {
           }),
     ],
     define: { __DEMO_BUILD__: JSON.stringify(demo) },
-    build: { outDir: demo ? 'dist-demo' : 'dist' },
+    build: { outDir: demo ? 'dist-demo' : native ? 'dist-native' : 'dist' },
   }
 })
