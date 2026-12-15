@@ -196,4 +196,64 @@ select test.ok((select count(*) from invoices where company_id = :'a_id') = 0, '
 select test.ok((select count(*) from customers where company_id = :'a_id') = 0, 'customers of A are deleted');
 select test.ok(not exists (select 1 from auth.users where id = 'a0000000-0000-0000-0000-000000000001'), 'owner login is deleted');
 select test.ok(exists (select 1 from companies where id = :'b_id'), 'company B is untouched');
+-- ── approval by e-mail (stand-ins for Supabase Vault + pg_net) ──
+reset role;
+create schema if not exists vault;
+create table if not exists vault.decrypted_secrets(name text, decrypted_secret text);
+insert into vault.decrypted_secrets values ('brevo_api_key', 'test-key');
+create schema if not exists net;
+create table if not exists net.sent(n serial, url text, body jsonb, headers jsonb);
+create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+  returns bigint language sql as $$ insert into net.sent(url, body, headers) values (url, body, headers) returning 1::bigint $$;
+insert into auth.users values ('e0000000-0000-0000-0000-000000000001', 'new1@test'), ('e0000000-0000-0000-0000-000000000002', 'new2@test'),
+  ('e0000000-0000-0000-0000-000000000003', 'new3@test') on conflict do nothing;
+set role authenticated;
+select test.login('e0000000-0000-0000-0000-000000000001');
+insert into companies(name, tax_number) values ('Taxi Ohne Absender', '1/1/1');
+reset role;
+select test.ok((select count(*) from net.sent) = 0, 'no e-mail before a sender is set up');
+insert into platform_settings(key, value) values ('notify_sender', 'noreply@meinerechnungs.de');
+set role authenticated;
+select test.login('e0000000-0000-0000-0000-000000000002');
+insert into companies(name, owner_name, city, tax_number) values ('Taxi <b>Neu</b> & Co', 'Max', 'Heilbronn', '2/2/2');
+select test.ok((select count(*) from platform_settings) = 0 and (select count(*) from approval_tokens) = 0, 'settings and links are not readable through the API');
+reset role;
+select test.ok((select count(*) from net.sent) = 1, 'new registration sends one e-mail');
+select test.ok((select url from net.sent) = 'https://api.brevo.com/v3/smtp/email', 'e-mail goes through Brevo');
+select test.ok((select body->'to' from net.sent) = '[{"email": "operator@test"}]'::jsonb, 'without notify_to the e-mail goes to the operators');
+select test.ok((select headers->>'api-key' from net.sent) = 'test-key', 'API key comes from Vault');
+select test.ok((select body->>'htmlContent' from net.sent) like '%Taxi &lt;b&gt;Neu&lt;/b&gt; &amp; Co%', 'company data is HTML-escaped');
+select test.ok((select body->>'subject' from net.sent) = 'Neue Registrierung: Taxi <b>Neu</b> & Co', 'subject names the company');
+select substring(body->>'htmlContent' from 'freischalten\?t=([0-9a-f]+)') as tok from net.sent \gset
+select test.ok(length(:'tok') = 48 and (select body->>'htmlContent' from net.sent) like '%new2@test%', 'e-mail shows the login and a 48-character one-time link');
+select test.ok((select count(*) from approval_tokens where token_hash = :'tok') = 0, 'only the hash of the link is stored');
+-- the operator opens the link without logging in
+set role anon;
+select test.login(null);
+select test.ok((approval_info(:'tok')->>'name') = 'Taxi <b>Neu</b> & Co' and (approval_info(:'tok')->>'login') = 'new2@test', 'link shows the company without login');
+select test.ok(approval_info(repeat('0', 48)) is null, 'wrong link shows nothing');
+select test.throws($$select approve_with_token(repeat('0', 48), true)$$, 'ungültig', 'wrong link cannot approve');
+select test.ok(approve_with_token(:'tok', true) = 'approved', 'link approves the company');
+select test.throws(format($$select approve_with_token(%L, true)$$, :'tok'), 'schon benutzt', 'link works only once');
+reset role;
+select test.ok((select approved_at is not null from companies where name = 'Taxi <b>Neu</b> & Co'), 'company is approved');
+select test.ok((select body->'to' from net.sent order by n desc limit 1) = '[{"email": "new2@test"}]'::jsonb
+  and (select body->>'subject' from net.sent order by n desc limit 1) like '%freigeschaltet%', 'company gets the approval e-mail');
+-- notify_to sends to the chosen address instead; rejecting by link deletes the registration
+insert into platform_settings(key, value) values ('notify_to', 'aventra@test, second@test');
+set role authenticated;
+select test.login('e0000000-0000-0000-0000-000000000003');
+insert into companies(name, tax_number) values ('Taxi Spam', '3/3/3');
+reset role;
+select test.ok((select body->'to' from net.sent order by n desc limit 1) = '[{"email": "aventra@test"}, {"email": "second@test"}]'::jsonb, 'notify_to decides who gets the e-mail');
+select substring(body->>'htmlContent' from 'freischalten\?t=([0-9a-f]+)') as tok2 from net.sent order by n desc limit 1 \gset
+set role authenticated;
+select test.login('a0000000-0000-0000-0000-000000000002');
+select test.ok(approve_with_token(:'tok2', false) = 'rejected', 'link rejects a registration (even with another login open)');
+reset role;
+select test.ok(not exists (select 1 from companies where name = 'Taxi Spam') and (select count(*) from approval_tokens where company_id not in (select id from companies)) = 0, 'rejected registration and its link are gone');
+select test.login('d0000000-0000-0000-0000-000000000001');
+select count(*) as before_upd from net.sent \gset
+update companies set phone = '0711' where name = 'Taxi Ohne Absender';
+select test.ok((select count(*) from net.sent) = :'before_upd'::int, 'no e-mail for other updates');
 select test.ok(true, 'ALL DATABASE TESTS PASSED');

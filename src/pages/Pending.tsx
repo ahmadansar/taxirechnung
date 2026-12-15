@@ -32,8 +32,8 @@ export default function PendingPage() {
           <Button block onClick={() => refresh()}>
             {t('pendingCheck')}
           </Button>
-          {OPERATOR.email && (
-            <a href={`mailto:${OPERATOR.email}?subject=${subject}&body=${body}`} className="flex min-h-12 items-center justify-center rounded-xl border border-line text-[15px] font-semibold">
+          {(OPERATOR.approvalEmail || OPERATOR.email) && (
+            <a href={`mailto:${OPERATOR.approvalEmail || OPERATOR.email}?subject=${subject}&body=${body}`} className="flex min-h-12 items-center justify-center rounded-xl border border-line text-[15px] font-semibold">
               ✉ {t('pendingContact')}
             </a>
           )}

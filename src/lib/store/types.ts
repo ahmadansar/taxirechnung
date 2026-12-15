@@ -1,4 +1,4 @@
-import type { AdminCompany, BankConnection, BankSyncResult, Company, Customer, Invoice, InvoiceDraft, Member, PayInfo, User } from '../types'
+import type { AdminCompany, ApprovalInfo, BankConnection, BankSyncResult, Company, Customer, Invoice, InvoiceDraft, Member, PayInfo, User } from '../types'
 
 export interface SignUpResult {
   user: User | null
@@ -25,6 +25,9 @@ export interface Store {
   adminCompanies?(): Promise<AdminCompany[]>
   adminSetApproved?(companyId: string, approved: boolean): Promise<void>
   adminReject?(companyId: string): Promise<void>
+  /** one-time approval link from the operator's e-mail (no login): details, then approve / reject */
+  approvalInfo?(token: string): Promise<ApprovalInfo | null>
+  approveWithToken?(token: string, approve: boolean): Promise<'approved' | 'rejected'>
 
   getCompany(): Promise<Company | null>
   saveCompany(c: Omit<Company, 'id' | 'created_at'> & { id?: string }): Promise<Company>

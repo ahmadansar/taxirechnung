@@ -2,7 +2,7 @@ import { appBaseUrl } from '../native'
 // Cloud store: Supabase (Postgres + Auth). See supabase/schema.sql.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { todayISO } from '../money'
-import type { AdminCompany, BankConnection, BankSyncResult, Company, Customer, Invoice, Member, PayInfo, Role } from '../types'
+import type { AdminCompany, ApprovalInfo, BankConnection, BankSyncResult, Company, Customer, Invoice, Member, PayInfo, Role } from '../types'
 import { buildInvoice, buildStorno } from './common'
 import type { Store } from './types'
 
@@ -128,6 +128,16 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
     async adminReject(companyId) {
       const { error } = await sb.rpc('admin_reject', { p_company: companyId })
       err(error)
+    },
+    async approvalInfo(token) {
+      const { data, error } = await sb.rpc('approval_info', { p_token: token })
+      err(error)
+      return (data ?? null) as ApprovalInfo | null
+    },
+    async approveWithToken(token, approve) {
+      const { data, error } = await sb.rpc('approve_with_token', { p_token: token, p_approve: approve })
+      err(error)
+      return data as 'approved' | 'rejected'
     },
 
     async getCompany() {

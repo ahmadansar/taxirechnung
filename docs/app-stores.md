@@ -96,7 +96,7 @@ After about 5 minutes, open the finished run and download the artifact (a ZIP wi
 - Feature graphic: `feature_graphic_1024x500.png`
 - Phone screenshots: the five `screenshot_*.png` files
 
-**Category:** Business · **Email:** the operator email from the imprint · **Website:** https://meinerechnungs.de
+**Category:** Business · **Email:** `aventrasolutions2@gmail.com` · **Website:** https://meinerechnungs.de
 
 ### App content (Policy → App content)
 
@@ -274,7 +274,7 @@ Everything else (location, contacts, identifiers, usage data, diagnostics): **no
 
 **App Review Information**
 - Sign-in required: **yes** → the approved test login (same as for Google; never a real company's login).
-- Contact: your name, phone, e-mail (only Apple sees it).
+- Contact: your name, phone, `aventrasolutions2@gmail.com` (only Apple sees it).
 - Notes:
   > Invoicing app for taxi companies in Germany (German UI). New companies must be approved by the operator; the demo login above belongs to an approved test company, so all features are available. To try it: tap "+", choose a customer, enter a trip and price, tap "Rechnung erstellen", then "Teilen / Senden" to share the PDF. Account deletion: "Firma" tab → "Konto" → "Konto löschen". The app has no in-app purchases, ads or tracking.
 

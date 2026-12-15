@@ -17,6 +17,7 @@ import InvoiceNew from './pages/InvoiceNew'
 import Invoices from './pages/Invoices'
 import PayPage from './pages/PayPage'
 import ReminderPage from './pages/Reminder'
+import ApproveLinkPage from './pages/ApproveLink'
 import LegalPage from './pages/Legal'
 import { AcceptTermsPage } from './components/TermsConsent'
 import { TERMS_VERSION } from './legal/operator'
@@ -86,6 +87,7 @@ function Gate() {
   return (
     <Routes>
       <Route path="/legal/:doc" element={<LegalPage />} />
+      <Route path="/freischalten" element={<ApproveLinkPage />} />
       <Route path="*" element={<Main />} />
     </Routes>
   )
@@ -118,7 +120,16 @@ function Main() {
         <Route path="*" element={<AuthPage mode="login" />} />
       </Routes>
     )
-  if (!company) return <CompanyPage setup />
+  // operators may have no company of their own: they still reach the approval page (link in the e-mail)
+  if (!company)
+    return isAdmin ? (
+      <Routes>
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="*" element={<CompanyPage setup />} />
+      </Routes>
+    ) : (
+      <CompanyPage setup />
+    )
   // new company: waits until the operator approves it (null = pending; undefined = old database)
   if (company.approved_at === null)
     return (

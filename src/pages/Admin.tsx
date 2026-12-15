@@ -1,6 +1,7 @@
 // Operator: approve new taxi companies before they can use the app.
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useConfirm } from '../components/Confirm'
 import { Badge, Button, Card, Empty, ErrorText, Page, Section, TopBar } from '../components/ui'
 import { useI18n } from '../lib/i18n'
@@ -21,6 +22,12 @@ export default function AdminPage() {
   const { ask, dialog } = useConfirm()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
+  // link from the registration e-mail: …/#/admin?c=<company id> → highlight that company
+  const [params] = useSearchParams()
+  const focus = params.get('c')
+  useEffect(() => {
+    if (focus && q.data) document.getElementById(`co-${focus}`)?.scrollIntoView({ block: 'center' })
+  }, [focus, q.data])
 
   if (!isAdmin) return <Empty>{t('noResults')}</Empty>
 
@@ -45,7 +52,8 @@ export default function AdminPage() {
   const pending = list.filter((c) => !c.approved_at)
   const approved = list.filter((c) => c.approved_at)
   const row = (c: AdminCompany) => (
-    <Card key={c.id} className="space-y-2" >
+    <Card key={c.id} className={`space-y-2 ${c.id === focus ? 'ring-2 ring-accent' : ''}`} data-testid={`co-${c.id}`}>
+      <span id={`co-${c.id}`} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-[15px] font-semibold">{c.name}</p>

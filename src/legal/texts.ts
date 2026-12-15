@@ -23,6 +23,7 @@ const PERSON = OPERATOR.type === 'person'
 const SUBPROCESSORS = [
   'Supabase, Inc. – Datenbank, Anmeldung, Dateiablage (Archiv) und Server-Funktionen. Serverstandort: London, Vereinigtes Königreich (Angemessenheitsbeschluss der EU-Kommission). Grundlage: Auftragsverarbeitungsvertrag (DPA) von Supabase mit EU-Standardvertragsklauseln für etwaige Zugriffe aus Drittländern.',
   'GoDaddy.com, LLC, 2155 E. GoDaddy Way, Tempe, AZ 85284, USA – Webhosting der App-Dateien (Webserver-Protokolle). Grundlage: Data Processing Addendum von GoDaddy; GoDaddy ist unter dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss, Art. 45 DSGVO).',
+  'Sendinblue SAS (Brevo), 106 boulevard Haussmann, 75008 Paris, Frankreich – Versand von Benachrichtigungen: an den Betreiber über eine neue Registrierung (Firmenangaben und Login-E-Mail des neuen Unternehmens) und an das Unternehmen über seine Freischaltung (Login-E-Mail, Firmenname). Grundlage: Auftragsverarbeitungsvertrag (DPA) von Brevo; Verarbeitung in der EU.',
 ]
 
 const impressum: Block[] = [
@@ -82,6 +83,7 @@ const datenschutz: Block[] = [
     p: [
       'Für die Registrierung verarbeiten wir Ihre E-Mail-Adresse und ein Passwort (nur verschlüsselt als Hash gespeichert). Bei der Einrichtung erfassen Sie Ihre Unternehmensdaten (Firmenname, Inhaber, Anschrift, Kontakt, Steuernummer/USt-IdNr., Bankverbindung), die für Pflichtangaben auf Rechnungen nach § 14 UStG benötigt werden.',
       'Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertrag über die Nutzung der App). Zur Absicherung speichert unser Datenbankanbieter Anmeldeprotokolle (Zeitpunkt, IP-Adresse) – Art. 6 Abs. 1 lit. f DSGVO.',
+      'Neue Unternehmen werden vor der Nutzung von uns geprüft und freigeschaltet. Dazu erhalten wir bei der Registrierung eine E-Mail mit den Firmenangaben und der Login-E-Mail-Adresse; nach der Freischaltung erhalten Sie eine Bestätigung per E-Mail.',
     ],
   },
   {
@@ -292,7 +294,7 @@ const avv: Block[] = [
   {
     h: '6. Unterauftragsverarbeiter',
     p: ['Der Verantwortliche genehmigt die folgenden Unterauftragsverarbeiter. Über beabsichtigte Änderungen informiert der Auftragsverarbeiter mindestens 4 Wochen vorher in der App oder per E-Mail; der Verantwortliche kann aus wichtigem datenschutzrechtlichem Grund widersprechen und den Vertrag kündigen.'],
-    list: SUBPROCESSORS,
+    list: SUBPROCESSORS.slice(0, 2), // Brevo only gets the operator's own registration e-mails, no customer data
   },
   {
     h: '7. Technische und organisatorische Maßnahmen (Art. 32 DSGVO)',

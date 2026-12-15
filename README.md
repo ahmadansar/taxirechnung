@@ -150,13 +150,34 @@ Anyone can create a login, but a new company only works after the operator appro
   `insert into public.platform_admins(user_id) select id from auth.users where email = 'operator@example.com';`
 - The operator sees new registrations on the start screen and under **Firma → Firmen freischalten**:
   approve, reject (deletes a registration without invoices) or block/unblock a company.
+- An operator login does not need its own company: it opens **Firma → Freischaltung** (or `/#/admin`) directly.
+
+### Approval by e-mail (free, Brevo)
+
+Every new registration sends the operator an e-mail with the company details and a one-time link
+(`/#/freischalten?t=…`, valid 30 days, only the hash is stored). The page shows the company and has
+**Freischalten** / **Ablehnen** – no login needed. After approval the company gets an e-mail.
+Sending: pg_net + Brevo e-mail API; a failed e-mail never blocks a registration.
+
+1. Run `supabase/migrations/20261215000000_registration_email.sql` (already in `schema.sql`).
+2. brevo.com: free account → **Senders, domains & IPs → Senders → Add sender** `noreply@meinerechnungs.de`, confirm the code from that mailbox →
+   **SMTP & API → API keys → Generate** (copy it once).
+3. SQL Editor (type the key yourself):
+   ```sql
+   select vault.create_secret('PASTE-BREVO-API-KEY', 'brevo_api_key');
+   insert into public.platform_settings(key, value) values
+     ('notify_sender', 'noreply@meinerechnungs.de'), ('notify_to', 'aventrasolutions2@gmail.com')
+     on conflict (key) do update set value = excluded.value;
+   ```
+4. Test: register a throw-away company in the app → the e-mail arrives within a minute.
+   Not arriving? `select status_code, content from net._http_response order by created desc limit 5;`
 
 ## Password reset
 
 The reset link opens the app on a "new password" screen. Supabase setup:
 
 - **Authentication → URL Configuration**: Site URL `https://meinerechnungs.de`, Redirect URLs `https://meinerechnungs.de/**` and `https://rechnung.altbachertaxi.de/**` (old address, still used by older payment links)
-- **Authentication → Emails → SMTP Settings**: own sender (e.g. a cPanel mailbox `noreply@…`, port 465), because the built-in sender only delivers to the project team.
+- **Authentication → Emails → SMTP Settings**: own sender (e.g. a cPanel mailbox `noreply@…`, port 587), because the built-in sender only delivers to the project team.
 
 ## Build commands
 

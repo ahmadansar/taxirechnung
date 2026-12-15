@@ -5,7 +5,7 @@ export const OPERATOR: {
   /** 'person' = Privatperson (kostenloses, nicht gewerbliches Angebot); 'company' = Unternehmen */
   type: 'person' | 'company'
   [k: string]: string | boolean
-} & Record<'name' | 'legalForm' | 'representatives' | 'street' | 'zipCity' | 'country' | 'email' | 'phone' | 'vatId' | 'website' | 'contentResponsible' | 'permit' | 'supervisoryAuthority', string> & { smallBusiness: boolean } = {
+} & Record<'approvalEmail' | 'name' | 'legalForm' | 'representatives' | 'street' | 'zipCity' | 'country' | 'email' | 'phone' | 'vatId' | 'website' | 'contentResponsible' | 'permit' | 'supervisoryAuthority', string> & { smallBusiness: boolean } = {
   type: 'company',
   name: 'Ahmed & Sumbul GbR (Altbacher Taxi)', // Firmenname wie im Impressum von altbachertaxi.de
   legalForm: 'Gesellschaft bürgerlichen Rechts (GbR)',
@@ -18,6 +18,8 @@ export const OPERATOR: {
   vatId: 'DE356716314', // USt-IdNr., falls vorhanden – sonst leer lassen
   smallBusiness: false, // Kleinunternehmer nach § 19 UStG?
   website: 'https://meinerechnungs.de',
+  /** app operator (approval of new companies, store contact) – not shown in the Impressum */
+  approvalEmail: 'aventrasolutions2@gmail.com',
   contentResponsible: 'Irfan Ahmed, Ahmed & Sumbul GbR, Wilhelmstraße 33, 73776 Altbach',
   permit: 'Genehmigung für den Verkehr mit Taxen nach § 47 PBefG; Genehmigungs- und Aufsichtsbehörde: Landratsamt Esslingen, Straßenverkehrsamt, 73728 Esslingen am Neckar',
   supervisoryAuthority:

@@ -219,3 +219,20 @@ export interface AdminCompany {
   approved_at: string | null
   invoice_count: number
 }
+
+/** company behind a one-time approval link (operator e-mail) */
+export interface ApprovalInfo {
+  name: string
+  owner_name: string
+  street: string
+  zip: string
+  city: string
+  phone: string
+  tax_number: string
+  vat_id: string
+  concession_number: string
+  login: string | null
+  created_at: string
+  approved: boolean
+  used: boolean
+}

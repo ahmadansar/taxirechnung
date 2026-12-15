@@ -332,7 +332,7 @@ export default function CompanyPage({ setup }: { setup?: boolean }) {
 
         <div className="mt-8 space-y-5">
           {!setup && BANK_SYNC && <BankConnectionSection />}
-          {!setup && isAdmin && (
+          {isAdmin && (
             <Link to="/admin" className="flex min-h-12 items-center justify-between rounded-2xl border border-line bg-card px-4 text-[15px] font-semibold">
               🛡 {t('adminTitle')} <span className="text-muted">›</span>
             </Link>
