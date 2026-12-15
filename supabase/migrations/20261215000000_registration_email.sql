@@ -183,3 +183,32 @@ begin
   end if;
   return new;
 end $$;
+
+-- Brevo switches off API keys after 90 days without use: a weekly harmless read keeps the key alive.
+-- (pg_cron + pg_net on Supabase; skipped where they are missing)
+create or replace function public.brevo_keepalive()
+returns boolean language plpgsql security definer set search_path = public as $$
+declare api_key text;
+begin
+  if to_regclass('vault.decrypted_secrets') is null
+     or not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                    where n.nspname = 'net' and p.proname = 'http_get') then
+    return false;
+  end if;
+  execute $q$select decrypted_secret from vault.decrypted_secrets where name = 'brevo_api_key' limit 1$q$ into api_key;
+  if coalesce(api_key, '') = '' then return false; end if;
+  execute $q$select net.http_get(url := $1, headers := $2)$q$
+    using 'https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1',
+          jsonb_build_object('api-key', api_key, 'accept', 'application/json');
+  return true;
+exception when others then
+  raise warning 'brevo_keepalive: %', sqlerrm;
+  return false;
+end $$;
+revoke all on function public.brevo_keepalive() from public, anon, authenticated;
+
+do $$ begin
+  create extension if not exists pg_cron;
+  perform cron.schedule('brevo-keepalive', '17 5 * * 1', 'select public.brevo_keepalive()');
+exception when others then raise notice 'pg_cron not available: %', sqlerrm; end $$;
+

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { IconCar } from '../components/icons'
+import { AppLogo } from '../components/AppLogo'
 import { Button, ErrorText, Field, Input, Segmented } from '../components/ui'
 import { LegalLinks } from './Legal'
 import { authLinkError } from '../lib/authLink'
@@ -71,10 +71,10 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     <div className="pt-safe mx-auto flex min-h-[90vh] max-w-md flex-col justify-center px-5 py-10">
       <div className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-ink">
-            <IconCar />
-          </div>
-          <span className="text-2xl font-extrabold tracking-tight">{t('appName')}</span>
+          <AppLogo size={48} />
+          <span className="text-2xl font-extrabold tracking-tight" translate="no">
+            {t('appName')}
+          </span>
         </div>
         <div className="w-28">
           <Segmented<Lang> value={lang} onChange={setLang} options={[{ value: 'de', label: 'DE' }, { value: 'en', label: 'EN' }]} />

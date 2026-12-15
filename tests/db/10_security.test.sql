@@ -256,4 +256,13 @@ select test.login('d0000000-0000-0000-0000-000000000001');
 select count(*) as before_upd from net.sent \gset
 update companies set phone = '0711' where name = 'Taxi Ohne Absender';
 select test.ok((select count(*) from net.sent) = :'before_upd'::int, 'no e-mail for other updates');
+reset role;
+create or replace function net.http_get(url text, params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+  returns bigint language sql as $$ insert into net.sent(url, body, headers) values (url, null, headers) returning 1::bigint $$;
+select test.ok(brevo_keepalive(), 'weekly keep-alive uses the Brevo key');
+select test.ok((select url from net.sent order by n desc limit 1) like 'https://api.brevo.com/v3/smtp/statistics/%'
+  and (select headers->>'api-key' from net.sent order by n desc limit 1) = 'test-key', 'keep-alive only reads statistics');
+set role authenticated;
+select test.throws($$select brevo_keepalive()$$, 'permission denied', 'keep-alive cannot be called through the API');
+reset role;
 select test.ok(true, 'ALL DATABASE TESTS PASSED');

@@ -28,6 +28,6 @@ export const OPERATOR: {
 
 /** Bump when AGB / AVV change materially → all users must accept again. */
 export const TERMS_VERSION = '2026-11'
-export const LEGAL_UPDATED = '14.12.2026'
+export const LEGAL_UPDATED = '15.12.2026'
 
 export const operatorComplete = () => !!(OPERATOR.name && OPERATOR.street && OPERATOR.zipCity && OPERATOR.email)
