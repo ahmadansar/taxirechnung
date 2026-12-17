@@ -108,15 +108,16 @@ After about 5 minutes, open the finished run and download the artifact (a ZIP wi
 | Content rating | Category "Utility, productivity, communication or other" → answer **No** to everything → PEGI 3 |
 | Target audience | **18 and over** only |
 | News app | No |
-| Data safety | see table below |
+| Data safety | see table below (account creation: username and password) |
 | Government app | No |
 | Financial features | None of the listed features (the app writes invoices; it does not move money, give loans or trade) |
 | Health | No |
 | Advertising ID | No |
 
-**Test login for Google's reviewers:** create the account yourself in the app with a spare email address
-(for example a new Gmail address). Use the company name "Google Play Review (Test)" and approve it in
-**Firma → Freischaltung**. Enter that email and password under "App access". Never use your brother's real login.
+**Test login for Google's reviewers:** register a spare e-mail address (for example a new Gmail address) in the app
+with the company name "Google Play Review (Test)" and approve it with the link in the registration e-mail
+(aventrasolutions2@gmail.com). Enter that e-mail and password under "App access" with the note
+"Company is already approved. Create an invoice with the + button." Never use a real company's login.
 
 ### Data safety
 

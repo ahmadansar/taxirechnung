@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BankConnectionSection } from '../components/BankConnection'
 import { DeleteAccount } from '../components/DeleteAccount'
+import { zipLooksWrong } from '../components/CustomerFields'
 import { TermsCheckbox, termsStamp } from '../components/TermsConsent'
 import { JoinWithCode, TeamSection } from '../components/Team'
 import { LegalLinks } from './Legal'
@@ -224,7 +225,7 @@ export default function CompanyPage({ setup }: { setup?: boolean }) {
                 <Input required autoComplete="street-address" {...txt('street')} />
               </Field>
               <div className="grid grid-cols-[7rem_1fr] gap-3">
-                <Field label={t('zip') + ' *'}>
+                <Field label={t('zip') + ' *'} hint={zipLooksWrong(f.zip) ? t('zipCheck') : undefined}>
                   <Input required inputMode="numeric" autoComplete="postal-code" {...txt('zip')} />
                 </Field>
                 <Field label={t('city') + ' *'}>

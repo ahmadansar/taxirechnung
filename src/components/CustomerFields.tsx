@@ -18,6 +18,9 @@ export const emptyCustomer: CustomerForm = {
   notes: '',
 }
 
+/** German postcodes have exactly 5 digits (foreign addresses with letters are left alone) */
+export const zipLooksWrong = (zip: string) => /^\d+$/.test(zip.trim()) && zip.trim().length !== 5
+
 export function CustomerFields({ value: f, onChange, compact }: { value: CustomerForm; onChange: (f: CustomerForm) => void; compact?: boolean }) {
   const { t } = useI18n()
   const txt = (k: keyof CustomerForm) => ({
@@ -46,7 +49,7 @@ export function CustomerFields({ value: f, onChange, compact }: { value: Custome
         <Input {...txt('street')} autoComplete="street-address" />
       </Field>
       <div className="grid grid-cols-[7rem_1fr] gap-3">
-        <Field label={t('zip')}>
+        <Field label={t('zip')} hint={zipLooksWrong(f.zip) ? t('zipCheck') : undefined}>
           <Input inputMode="numeric" {...txt('zip')} autoComplete="postal-code" />
         </Field>
         <Field label={t('city')}>

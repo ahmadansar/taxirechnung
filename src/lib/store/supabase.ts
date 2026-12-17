@@ -3,7 +3,7 @@ import { appBaseUrl } from '../native'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { todayISO } from '../money'
 import type { AdminCompany, ApprovalInfo, BankConnection, BankSyncResult, Company, Customer, Invoice, Member, PayInfo, Role } from '../types'
-import { buildInvoice, buildStorno } from './common'
+import { buildInvoice, buildStorno, tidyCompany, tidyCustomer } from './common'
 import type { Store } from './types'
 
 type Row = Record<string, unknown>
@@ -150,6 +150,7 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
       return companyCache
     },
     async saveCompany(c) {
+      c = tidyCompany(c)
       const payload = strip(c as Row, ['id', 'created_at', 'last_backup_at', 'role', 'approved_at'])
       const existing = companyCache ?? (await store.getCompany())
       const q = existing
@@ -205,6 +206,7 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
       return data as Customer | null
     },
     async saveCustomer(input) {
+      input = tidyCustomer(input)
       const c = await company()
       const payload = strip({ ...input, company_id: c.id } as Row, ['id', 'customer_number', 'created_at'])
       const q = input.id

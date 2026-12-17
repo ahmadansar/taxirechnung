@@ -22,15 +22,44 @@ export const formatInvoiceNumber = (prefix: string, year: string, n: number) =>
 
 export const formatCustomerNumber = (n: number) => `K-${String(n).padStart(4, '0')}`
 
+// ── Tidy text before saving: no leading/trailing or double spaces ("Rennfeldstr.33 ," → "Rennfeldstr.33,") ──
+/** single-line text: tabs → space, runs of spaces → one, trimmed */
+export const tidy = (s: string) => s.replace(/[\t ]+/g, ' ').trim()
+/** multi-line text (notes): the same per line, line breaks kept */
+export const tidyLines = (s: string) => s.split('\n').map((l) => l.replace(/[\t ]+/g, ' ').trimEnd()).join('\n').trim()
+
+/** tidies every string field of a flat object; `multi` = fields with line breaks, `skip` = left as they are */
+export function tidyRecord<T extends object>(o: T, multi: string[] = [], skip: string[] = []): T {
+  const out = { ...o } as Record<string, unknown>
+  for (const [k, v] of Object.entries(out)) {
+    if (typeof v !== 'string' || skip.includes(k)) continue
+    out[k] = multi.includes(k) ? tidyLines(v) : tidy(v)
+  }
+  return out as T
+}
+export const tidyCompany = <T extends object>(c: T) => tidyRecord(c, ['footer_note'], ['logo_data_url'])
+export const tidyCustomer = <T extends object>(c: T) => tidyRecord(c, ['notes'])
+
 /** Builds a complete invoice object (without number) from a draft. */
 export function buildInvoice(draft: InvoiceDraft, company: Company): Omit<Invoice, 'number'> {
+  // tidy everything that ends up on the invoice (also older company data saved before tidying existed)
+  const items = draft.items.map((it) => ({
+    ...it,
+    description: tidy(it.description),
+    ...(it.ride ? { ride: { ...it.ride, from: tidy(it.ride.from ?? ''), to: tidy(it.ride.to ?? '') } } : {}),
+  }))
   return {
     ...draft,
+    customer: draft.customer ? tidyCustomer(draft.customer) : draft.customer,
+    trip: tidyRecord(draft.trip),
+    items,
+    reference: tidy(draft.reference ?? ''),
+    notes: tidyLines(draft.notes ?? ''),
     id: uid(),
     company_id: company.id,
     status: 'issued',
-    seller: { ...company },
-    totals: calcTotals(draft.items, company.small_business),
+    seller: tidyCompany({ ...company }),
+    totals: calcTotals(items, company.small_business),
     created_at: new Date().toISOString(),
   }
 }

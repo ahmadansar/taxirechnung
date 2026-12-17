@@ -1,7 +1,7 @@
 // Demo store: everything lives in this browser's localStorage. No server needed.
 import { todayISO } from '../money'
 import type { BankConnection, Company, Customer, Invoice, PayInfo, User } from '../types'
-import { buildInvoice, buildStorno, formatCustomerNumber, formatInvoiceNumber, randomToken, uid } from './common'
+import { buildInvoice, buildStorno, tidyCompany, tidyCustomer, formatCustomerNumber, formatInvoiceNumber, randomToken, uid } from './common'
 import type { Store } from './types'
 
 interface DemoUser extends User {
@@ -130,6 +130,7 @@ export const localStore: Store = {
     return c ? { ...c, role: c.role ?? 'owner' } : null
   },
   async saveCompany(c) {
+    c = tidyCompany(c)
     const u = currentUser()
     if (!u) throw new Error('not_logged_in')
     const db = load()
@@ -157,6 +158,7 @@ export const localStore: Store = {
     return load().customers.find((x) => x.id === id && x.company_id === c.id) ?? null
   },
   async saveCustomer(input) {
+    input = tidyCustomer(input)
     const c = requireCompany()
     const db = load()
     const idx = input.id ? db.customers.findIndex((x) => x.id === input.id && x.company_id === c.id) : -1

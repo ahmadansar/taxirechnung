@@ -122,7 +122,9 @@ export function buildInvoicePdf(inv: Invoice, extras: PdfExtras = {}): Blob {
   const tripRows: [string, string][] = []
   const tableLayout = (extras.layout ?? 'table') === 'table' // default: table like the old app
   if (period) {
-    tripRows.push(['Fahrten', `${inv.items.filter((it) => it.ride).length} Fahrten (Einzelaufstellung unten)`])
+    // the table already lists each ride; a single ride needs no extra line there
+    const n = inv.items.filter((it) => it.ride).length
+    if (n > 1 || !tableLayout) tripRows.push(['Fahrten', n === 1 ? '1 Fahrt (siehe unten)' : `${n} Fahrten (Einzelaufstellung unten)`])
   } else if (tableLayout) {
     if (t.time) tripRows.push(['Uhrzeit', `${t.time} Uhr`])
   } else {
