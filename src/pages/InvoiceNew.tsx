@@ -631,18 +631,18 @@ export default function InvoiceNew() {
       </Page>
 
       {/* ── Sticky total + submit ── */}
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 backdrop-blur">
-        <div className="mx-auto max-w-2xl px-4 pt-3">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 bg-bg/90 backdrop-blur">
+        <div className="mx-auto max-w-2xl px-4 pt-2">
           <ErrorText>{error}</ErrorText>
-          <div className="flex items-center gap-3 pt-1">
+          <div className="mt-1 flex items-center gap-3 rounded-[22px] bg-[#111] p-2 pl-4 text-white shadow-lg">
             <div className="min-w-0 flex-1">
-              <div className="text-xs text-muted">
+              <div className="truncate text-xs text-white/70">
                 {t('totalGross')}
                 {!small && totals.lines.length > 0 && ` · ${t('net')} ${fmtEUR(totals.net)}`}
               </div>
-              <div className="text-2xl font-bold tabular-nums">{fmtEUR(totals.gross)}</div>
+              <div className="font-display text-[28px] font-bold leading-tight tabular-nums text-accent">{fmtEUR(totals.gross)}</div>
             </div>
-            <Button type="submit" form="inv-form" disabled={busy} className="px-6">
+            <Button type="submit" form="inv-form" disabled={busy} className="min-h-14 px-6 text-base font-extrabold">
               {t('createInvoice')}
             </Button>
           </div>

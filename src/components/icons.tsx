@@ -39,3 +39,6 @@ export const IconTrash = () => (
 export const IconX = () => (
   <svg {...base}><path d="M6 6l12 12M18 6 6 18" /></svg>
 )
+export const IconBank = () => (
+  <svg {...base}><path d="M3 9.5 12 4l9 5.5" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18" /></svg>
+)

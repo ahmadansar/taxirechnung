@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
 
 @theme {
   --color-bg: var(--bg);
@@ -11,20 +13,21 @@
   --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger);
   --color-ok: var(--ok);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 :root {
-  --bg: #f4f4f1;
+  --bg: #fafaf7;
   --card: #ffffff;
-  --ink: #141414;
-  --muted: #6b6b66;
-  --line: #e2e2dc;
-  --soft: #ececE6;
-  --accent: #ffc400;
-  --accent-ink: #141414;
-  --danger: #c62828;
-  --ok: #1b7f3b;
+  --ink: #111111;
+  --muted: #5c5c56;
+  --line: #e7e5dc;
+  --soft: #f0eee6;
+  --accent: #ffd21f;
+  --accent-ink: #111111;
+  --danger: #b91c1c;
+  --ok: #15803d;
   color-scheme: light;
 }
 
@@ -36,8 +39,8 @@
     --muted: #a3a39c;
     --line: #2e2e2a;
     --soft: #252522;
-    --accent: #ffc400;
-    --accent-ink: #141414;
+    --accent: #ffd21f;
+    --accent-ink: #111111;
     --danger: #ef5350;
     --ok: #4caf6e;
     color-scheme: dark;
@@ -64,8 +67,16 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
 }
-input, select, textarea, button { font: inherit; }
+input, select, textarea { font: inherit; }
+/* layered so text-*/font-* utilities on buttons still apply */
+@layer base { button { font: inherit; } }
 /* iOS zooms into inputs below 16px */
 input, select, textarea { font-size: 16px; }
 .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem); }
 .pt-safe { padding-top: env(safe-area-inset-top); }
+
+/* taxi checker mark (D design) */
+.checker { display: grid; grid-template-columns: repeat(4, 7px); grid-template-rows: repeat(2, 7px); }
+.checker > i:nth-child(odd) { background: currentColor; }
+.checker > i:nth-child(n+5):nth-child(odd) { background: transparent; }
+.checker > i:nth-child(n+5):nth-child(even) { background: currentColor; }

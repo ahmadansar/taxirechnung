@@ -38,11 +38,15 @@ function BottomNav() {
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        cx('flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium', isActive ? 'text-ink' : 'text-muted')
+        cx('group flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px]', isActive ? 'font-bold text-ink' : 'font-medium text-muted')
       }
     >
-      {icon}
-      {label}
+      {({ isActive }) => (
+        <>
+          <span className={cx('flex h-8 w-14 items-center justify-center rounded-full transition', isActive && 'bg-accent text-accent-ink')}>{icon}</span>
+          {label}
+        </>
+      )}
     </NavLink>
   )
   return (
@@ -54,7 +58,7 @@ function BottomNav() {
         <NavLink
           to="/invoices/new"
           aria-label={t('newInvoice')}
-          className="-mt-6 mx-1 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lg ring-4 ring-bg"
+          className="-mt-5 mx-1 flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-[#111] text-accent shadow-lg ring-4 ring-bg"
         >
           <IconPlus />
         </NavLink>

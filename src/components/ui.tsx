@@ -13,9 +13,9 @@ export function Button({ variant = 'primary', block, className, ...p }: BtnProps
     <button
       {...p}
       className={cx(
-        'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition active:scale-[0.98] disabled:opacity-50',
+        'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-50',
         variant === 'primary' && 'bg-accent text-accent-ink',
-        variant === 'secondary' && 'border border-line bg-card text-ink',
+        variant === 'secondary' && 'border-2 border-ink/85 bg-card text-ink',
         variant === 'ghost' && 'text-ink',
         variant === 'danger' && 'border border-danger/40 bg-card text-danger',
         block && 'w-full',
@@ -36,7 +36,7 @@ export function Field({ label, hint, children, className }: { label: string; hin
 }
 
 const inputCls =
-  'w-full min-h-12 rounded-xl border border-line bg-card px-3 text-ink outline-none placeholder:text-muted/70 focus:border-ink'
+  'w-full min-h-12 rounded-2xl border border-line bg-card px-3.5 text-ink outline-none placeholder:text-muted/70 focus:border-ink'
 
 export function Input(p: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...p} className={cx(inputCls, p.className)} />
@@ -62,7 +62,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 
 export function Card({ children, className, ...rest }: { children: ReactNode; className?: string; 'data-testid'?: string }) {
   return (
-    <div className={cx('rounded-2xl border border-line bg-card p-4', className)} {...rest}>
+    <div className={cx('rounded-[20px] border border-line bg-card p-4', className)} {...rest}>
       {children}
     </div>
   )
@@ -72,7 +72,7 @@ export function Section({ title, children, right }: { title: string; children: R
   return (
     <section className="mb-5">
       <div className="mb-2 flex items-center justify-between px-1">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{title}</h2>
+        <h2 className="text-[17px] font-extrabold">{title}</h2>
         {right}
       </div>
       {children}
@@ -82,15 +82,15 @@ export function Section({ title, children, right }: { title: string; children: R
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex rounded-xl bg-soft p-1">
+    <div className="flex rounded-2xl bg-soft p-1">
       {options.map((o) => (
         <button
           type="button"
           key={o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'min-h-10 flex-1 rounded-lg px-2 text-sm font-medium transition',
-            value === o.value ? 'bg-card text-ink shadow-sm' : 'text-muted',
+            'min-h-10 flex-1 rounded-xl px-2 text-sm font-semibold transition',
+            value === o.value ? 'bg-ink text-bg shadow-sm' : 'text-muted',
           )}
         >
           {o.label}
@@ -104,18 +104,18 @@ export function TopBar({ title, back, right }: { title: string; back?: boolean |
   const nav = useNavigate()
   const { t } = useI18n()
   return (
-    <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
+    <header className="pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
         {back && (
           <button
             aria-label={t('back')}
             onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))}
-            className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full text-2xl"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink/85"
           >
-            ‹
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
         )}
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h1>
+        <h1 className="font-display min-w-0 flex-1 truncate text-xl font-bold">{title}</h1>
         {right}
       </div>
     </header>
@@ -154,8 +154,8 @@ export function ErrorText({ children }: { children: ReactNode }) {
 export function SearchInput(p: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">⌕</span>
-      <Input type="search" {...p} className="pl-9" />
+      <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <Input type="search" {...p} className="pl-10" />
     </div>
   )
 }

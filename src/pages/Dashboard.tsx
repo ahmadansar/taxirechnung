@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { ApprovalOverlay, fmtTime } from '../components/BankConnection'
 import { InvoiceRow, isOpen } from '../components/InvoiceRow'
-import { IconPlus, IconUsers } from '../components/icons'
-import { Card, Empty, Page, Section, TopBar } from '../components/ui'
+import { IconBank, IconDoc, IconDownload, IconPlus, IconUsers } from '../components/icons'
+import { Card, Empty, Page, Section } from '../components/ui'
+import { exportInvoicesCsv } from '../lib/exportCsv'
+import { downloadBlob } from '../lib/share'
+import type { ReactNode } from 'react'
 import { backupDue, downloadFullBackup } from '../lib/backup'
 import { useI18n } from '../lib/i18n'
 import { fmtDate, fmtEUR, todayISO } from '../lib/money'
@@ -58,28 +61,56 @@ export default function Dashboard() {
   const monthCount = valid.filter((i) => i.issue_date.startsWith(month) && i.kind === 'invoice').length
   const open = valid.filter(isOpen)
   const openSum = open.reduce((s, i) => s + i.totals.gross, 0)
+  const overdueSum = overdue.reduce((s, i) => s + i.totals.gross, 0)
+  const paidSum = Math.max(0, monthSum - valid.filter((i) => isOpen(i) && i.issue_date.startsWith(month)).reduce((s, i) => s + i.totals.gross, 0))
 
   return (
     <>
-      <TopBar title={company?.name ?? t('appName')} />
-      <Page>
-        <div className="mb-5 grid grid-cols-2 gap-3">
-          <Card>
-            <div className="text-[13px] text-muted">{t('thisMonth')}</div>
-            <div className="mt-1 text-2xl font-bold tabular-nums">{fmtEUR(monthSum)}</div>
-            <div className="text-[13px] text-muted">
-              {monthCount} {t('invoicesCount')}
+      <header className="pt-safe rounded-b-[28px] bg-accent text-accent-ink">
+        <div className="mx-auto max-w-2xl px-5 pb-5 pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="font-display min-w-0 truncate text-xl font-bold uppercase">{company?.name ?? t('appName')}</h1>
+            <span className="checker shrink-0" aria-hidden="true">{Array.from({ length: 8 }, (_, k) => <i key={k} />)}</span>
+          </div>
+          <div className="mt-3 text-[13px] font-semibold">
+            {t('thisMonth')} · {monthCount} {t('invoicesCount')}
+          </div>
+          <div className="font-display text-[44px] font-bold leading-[1.05] tracking-tight tabular-nums" data-testid="month-sum">{fmtEUR(monthSum)}</div>
+          {monthSum > 0 && (
+            <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-black/10" aria-hidden="true">
+              <div className="bg-[#111]" style={{ width: `${Math.round((paidSum / (paidSum + openSum || 1)) * 100)}%` }} />
             </div>
-          </Card>
-          <Link to="/invoices?filter=open">
-            <Card className="h-full">
-              <div className="text-[13px] text-muted">{t('openAmount')}</div>
-              <div className="mt-1 text-2xl font-bold tabular-nums">{fmtEUR(openSum)}</div>
-              <div className="text-[13px] text-muted">
-                {open.length} {t('invoicesCount')}
-              </div>
-            </Card>
+          )}
+          <Link to="/invoices/new" className="mt-4 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#111] text-[17px] font-extrabold text-accent active:scale-[0.98]">
+            <IconPlus /> {t('writeInvoice')}
           </Link>
+        </div>
+      </header>
+      <Page>
+        <div className="mb-4 grid grid-cols-2 gap-3">
+          <Link to="/invoices?filter=open" className="rounded-[20px] border-2 border-ink/85 bg-card px-4 py-3 active:opacity-70">
+            <div className="text-[12px] font-semibold text-muted">{t('openAmount')}</div>
+            <div className="text-[22px] font-extrabold tabular-nums">{fmtEUR(openSum)}</div>
+            <div className="text-[12px] text-muted">{open.length} {t('invoicesCount')}</div>
+          </Link>
+          <Link to="/invoices?filter=open" className={'rounded-[20px] border-2 bg-card px-4 py-3 active:opacity-70 ' + (overdue.length ? 'border-danger' : 'border-line')}>
+            <div className={'text-[12px] font-semibold ' + (overdue.length ? 'text-danger' : 'text-muted')}>{t('overdue')}</div>
+            <div className="text-[22px] font-extrabold tabular-nums">{fmtEUR(overdueSum)}</div>
+            <div className="text-[12px] text-muted">{overdue.length} {t('invoicesCount')}</div>
+          </Link>
+        </div>
+
+        <div className={'mb-5 grid gap-2.5 ' + (isOwner ? 'grid-cols-4' : 'grid-cols-2')}>
+          <QuickAction to="/customers/new" label={t('qaCustomer')} icon={<IconUsers />} />
+          <QuickAction to="/invoices" label={t('navInvoices')} icon={<IconDoc />} />
+          {isOwner && <QuickAction to="/bank" label={t('qaBank')} icon={<IconBank />} />}
+          {isOwner && (
+            <QuickAction
+              label={t('qaExport')}
+              icon={<IconDownload />}
+              onClick={() => downloadBlob(exportInvoicesCsv(valid), `Rechnungen_${todayISO()}.csv`)}
+            />
+          )}
         </div>
 
         {isOwner && bank?.status === 'needs_approval' && (
@@ -102,11 +133,6 @@ export default function Dashboard() {
           </div>
         )}
         {bankMsg && <p className="-mt-3 mb-4 px-1 text-sm text-muted">{bankMsg}</p>}
-        {isOwner && !bank && open.length > 0 && (
-          <Link to="/bank" className="-mt-2 mb-5 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-card text-sm font-semibold">
-            🏦 {t('bankImport')}
-          </Link>
-        )}
         <ApprovalOverlay show={waiting} />
         {isOwner && company && backupDue(company.last_backup_at, valid.length) && (
           <Card className="mb-5 flex items-center justify-between gap-3">
@@ -132,9 +158,6 @@ export default function Dashboard() {
           </Card>
         )}
 
-        <Link to="/invoices/new" className="mb-6 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent text-[17px] font-bold text-accent-ink">
-          <IconPlus /> {t('newInvoice')}
-        </Link>
 
         {pendingCompanies.length > 0 && (
           <Link to="/admin" className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-accent bg-accent/15 px-4 py-3 text-[15px] font-semibold">
@@ -211,4 +234,15 @@ export default function Dashboard() {
       </Page>
     </>
   )
+}
+
+function QuickAction({ to, label, icon, onClick }: { to?: string; label: string; icon: ReactNode; onClick?: () => void }) {
+  const cls = 'flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-[18px] border border-line bg-card px-1 text-[12px] font-semibold active:scale-[0.97]'
+  const inner = (
+    <>
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/30 [&>svg]:h-5 [&>svg]:w-5">{icon}</span>
+      <span className="max-w-full truncate">{label}</span>
+    </>
+  )
+  return to ? <Link to={to} className={cls}>{inner}</Link> : <button type="button" onClick={onClick} className={cls}>{inner}</button>
 }
