@@ -1,9 +1,9 @@
 import { TERMS_VERSION } from '../legal/operator'
 // Example data for the demo ("Mit Beispieldaten ausprobieren"). Clearly fictional.
 import { addDays, todayISO } from './money'
-import { store } from './store'
+import type { Store } from './store/types'
 
-export async function seedDemo() {
+export async function seedDemo(store: Store) {
   const email = `beispiel-${Date.now().toString(36)}@demo.local`
   await store.signUp(email, 'demo-demo-demo')
   await store.saveCompany({

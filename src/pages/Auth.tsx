@@ -7,6 +7,7 @@ import { authLinkError } from '../lib/authLink'
 import { useI18n, type Lang } from '../lib/i18n'
 import { useSession } from '../lib/session'
 import { seedDemo } from '../lib/seed'
+import { enterGuest } from '../lib/guest'
 import { store } from '../lib/store'
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
@@ -47,7 +48,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   async function tryDemo() {
     setBusy(true)
     try {
-      await seedDemo()
+      await seedDemo(store)
       await refresh()
       nav('/')
     } catch (err) {
@@ -107,6 +108,11 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       {store.mode === 'demo' && mode === 'login' && (
         <Button type="button" variant="secondary" block className="mt-3" disabled={busy} onClick={tryDemo}>
           {t('tryDemo')}
+        </Button>
+      )}
+      {store.mode === 'cloud' && (
+        <Button type="button" variant="secondary" block className="mt-3" onClick={enterGuest} data-testid="guest-enter">
+          {t('guestTry')}
         </Button>
       )}
 

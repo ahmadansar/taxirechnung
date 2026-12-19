@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, MemoryRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { IconDoc, IconGear, IconHome, IconPlus, IconUsers } from './components/icons'
 import { cx } from './components/ui'
+import { GuestSheet, GuestStrip } from './components/Guest'
+import { guest } from './lib/guest'
 import { useI18n } from './lib/i18n'
 import { useSession } from './lib/session'
 import { store } from './lib/store'
@@ -45,6 +47,7 @@ function BottomNav() {
   )
   return (
     <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 backdrop-blur">
+      <GuestStrip />
       <div className="mx-auto flex max-w-2xl items-end px-2">
         {item('/', t('navHome'), <IconHome />)}
         {item('/customers', t('navCustomers'), <IconUsers />)}
@@ -78,7 +81,7 @@ function PayPreview() {
 
 function DemoBanner() {
   const { t } = useI18n()
-  if (store.mode !== 'demo') return null
+  if (store.mode !== 'demo' || guest) return null
   return <div className="bg-accent px-4 py-1 text-center text-xs font-semibold text-accent-ink">{t('demoBadge')}</div>
 }
 
@@ -176,6 +179,7 @@ export default function App() {
     <Router>
       <DemoBanner />
       <Gate />
+      <GuestSheet />
     </Router>
   )
 }
