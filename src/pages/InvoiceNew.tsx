@@ -8,6 +8,7 @@ import { addDays, calcTotals, centsToInput, fmtEUR, grossToNet, isSmallInvoice, 
 import { useSession } from '../lib/session'
 import { store } from '../lib/store'
 import { keys, queryClient, useInvoices } from '../lib/queries'
+import { frequentRoutes } from '../lib/routes'
 import type { Customer, InvoiceItem, PartySnapshot, PaymentMethod, Trip, VatRate } from '../lib/types'
 import { matchCustomer } from './Customers'
 
@@ -227,6 +228,7 @@ export default function InvoiceNew() {
     const inv = recent?.find((i) => i.kind === 'invoice' && i.customer_id && customers.some((c) => c.id === i.customer_id))
     return inv ? (customers.find((c) => c.id === inv.customer_id) ?? null) : null
   }, [recent, customers])
+  const routes = useMemo(() => frequentRoutes(recent ?? []), [recent])
   const needsInvoiceData = payment === 'transfer' || payment === 'on_account'
 
   async function submit(e: FormEvent) {
@@ -400,6 +402,26 @@ export default function InvoiceNew() {
                   <Input type="time" value={trip.time} onChange={(e) => setTrip({ ...trip, time: e.target.value })} />
                 </Field>
               </div>
+              {routes.length > 0 && !trip.from && !trip.to && (
+                <div>
+                  <span className="mb-1 block text-[13px] font-medium text-muted">{t('frequentRoutes')}</span>
+                  <div className="flex flex-wrap gap-2" data-testid="frequent-routes">
+                    {routes.map((r) => (
+                      <button
+                        type="button"
+                        key={r.from + r.to}
+                        onClick={() => {
+                          setTrip({ ...trip, from: r.from, to: r.to, km: r.km })
+                          setKmText(r.km != null ? String(r.km).replace('.', ',') : '')
+                        }}
+                        className="min-h-10 max-w-full truncate rounded-full border border-line bg-card px-3.5 text-[13px] font-semibold active:scale-95"
+                      >
+                        {r.from} → {r.to}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <Field label={t('from')}>
                 <Input value={trip.from} onChange={(e) => setTrip({ ...trip, from: e.target.value })} placeholder="Bahnhof Esslingen" />
               </Field>
