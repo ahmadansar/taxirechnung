@@ -1,20 +1,8 @@
-// Guest mode UI: strip above the bottom navigation and the "Konto anlegen" sheet (lib/guest.ts sends the event).
+// Guest mode UI: the "Konto anlegen" sheet, shown only when a guest tries to save something (lib/guest.ts sends the event).
 import { useEffect, useState } from 'react'
-import { askSignup, guest, GUEST_EVENT, leaveGuest } from '../lib/guest'
+import { guest, GUEST_EVENT, leaveGuest } from '../lib/guest'
 import { useI18n } from '../lib/i18n'
 import { Button } from './ui'
-
-export function GuestStrip() {
-  const { t } = useI18n()
-  if (!guest) return null
-  return (
-    <button type="button" onClick={askSignup} data-testid="guest-strip"
-      className="mb-5 flex h-10 w-full items-center justify-center gap-2 border-b border-accent/30 bg-accent/15 px-4 text-[13px] font-semibold">
-      <span className="truncate">{t('guestBanner')}</span>
-      <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-bold text-accent-ink">{t('guestSignupCta')}</span>
-    </button>
-  )
-}
 
 export function GuestSheet() {
   const { t } = useI18n()

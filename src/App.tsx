@@ -2,8 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, MemoryRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { IconDoc, IconGear, IconHome, IconPlus, IconUsers } from './components/icons'
 import { cx } from './components/ui'
-import { GuestSheet, GuestStrip } from './components/Guest'
-import { guest } from './lib/guest'
+import { GuestSheet } from './components/Guest'
+import { guest, guestIfNoLogin } from './lib/guest'
 import { useI18n } from './lib/i18n'
 import { useSession } from './lib/session'
 import { store } from './lib/store'
@@ -51,7 +51,6 @@ function BottomNav() {
   )
   return (
     <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 backdrop-blur">
-      <GuestStrip />
       <div className="mx-auto flex max-w-2xl items-end px-2">
         {item('/', t('navHome'), <IconHome />)}
         {item('/customers', t('navCustomers'), <IconUsers />)}
@@ -120,13 +119,16 @@ function Main() {
       />
     )
   if (!ready) return <div className="p-10 text-center text-muted">{t('loading')}</div>
-  if (!user)
+  if (!user) {
+    // like Uber: nobody logged in → look around as a guest, the login screen only when asked for
+    if (store.mode === 'cloud' && guestIfNoLogin()) return <div className="p-10 text-center text-muted">{t('loading')}</div>
     return (
       <Routes>
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="*" element={<AuthPage mode="login" />} />
       </Routes>
     )
+  }
   // operators may have no company of their own: they still reach the approval page (link in the e-mail)
   if (!company)
     return isAdmin ? (

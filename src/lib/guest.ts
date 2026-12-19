@@ -4,24 +4,11 @@
 // Nothing of the guest session reaches the server or a real login.
 import type { Store } from './store/types'
 
-const FLAG = 'taxirechnung:guest'
+// set (for this app session) only when the person chose Anmelden / Konto anlegen in the prompt
+const WANT_LOGIN = 'taxirechnung:wantLogin'
 export const GUEST_EVENT = 'taxirechnung:guest-signup'
 export const GUEST_ERROR = 'guestSignup'
 
-function ls(k: string): string | null {
-  try {
-    return localStorage.getItem(k)
-  } catch {
-    return null
-  }
-}
-function lsSet(k: string, v: string) {
-  try {
-    localStorage.setItem(k, v)
-  } catch {
-    /* private mode */
-  }
-}
 /** customer pay links, approval links, legal pages and auth e-mail links always need the real server */
 function realOnlyUrl() {
   if (typeof location === 'undefined') return false
@@ -38,25 +25,54 @@ function hasStoredLogin() {
   return false
 }
 
-/** decided once at start: brand-new visitors (never logged in, never chose) begin in guest mode */
-export const guest: boolean = (() => {
-  if (realOnlyUrl()) return false
-  const f = ls(FLAG)
-  if (f === null) return !hasStoredLogin()
-  return f === '1'
-})()
+function ss(k: string): string | null {
+  try {
+    return sessionStorage.getItem(k)
+  } catch {
+    return null
+  }
+}
+function ssSet(k: string, v: string | null) {
+  try {
+    if (v === null) sessionStorage.removeItem(k)
+    else sessionStorage.setItem(k, v)
+  } catch {
+    /* private mode */
+  }
+}
+function wantsLogin() {
+  return ss(WANT_LOGIN) === '1'
+}
+
+/** Like Uber: without a login the app always opens in guest mode. The login screen only shows after the person
+ *  chose Anmelden / Konto anlegen in the prompt (or for e-mail, pay and legal links). Decided once at start. */
+export const guest: boolean = !realOnlyUrl() && !wantsLogin() && !hasStoredLogin()
 
 function restart(hash: string) {
   location.hash = hash
   location.reload()
 }
 export function enterGuest() {
-  lsSet(FLAG, '1')
+  ssSet(WANT_LOGIN, null)
+  // a stored login that no longer works (expired, deleted account) must not block guest mode
+  try {
+    for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k)
+  } catch {
+    /* private mode */
+  }
   restart('#/')
 }
 export function leaveGuest(to: 'register' | 'login') {
-  lsSet(FLAG, '0')
+  ssSet(WANT_LOGIN, '1')
   restart(to === 'register' ? '#/register' : '#/')
+}
+/** Real mode but nobody logged in (logged out, expired login): back to guest mode unless the person asked for the
+ *  login screen. Returns true when it switches (the page reloads). */
+export function guestIfNoLogin(): boolean {
+  // offline a valid login can look missing: never drop it then
+  if (guest || wantsLogin() || realOnlyUrl() || (typeof navigator !== 'undefined' && !navigator.onLine)) return false
+  enterGuest()
+  return true
 }
 export function askSignup() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(GUEST_EVENT))
