@@ -15,6 +15,7 @@ import { keys, useBankConnection, useCustomers, useInvoices } from '../lib/queri
 import { daysOverdue, levelTitle, nextLevel, overdueByUrgency, reminderDue } from '../lib/reminder'
 import { useIsOwner, useSession } from '../lib/session'
 import { store } from '../lib/store'
+import { guest } from '../lib/guest'
 import { useAdminCompanies } from './Admin'
 
 export default function Dashboard() {
@@ -134,7 +135,7 @@ export default function Dashboard() {
         )}
         {bankMsg && <p className="-mt-3 mb-4 px-1 text-sm text-muted">{bankMsg}</p>}
         <ApprovalOverlay show={waiting} />
-        {isOwner && company && backupDue(company.last_backup_at, valid.length) && (
+        {isOwner && !guest && company && backupDue(company.last_backup_at, valid.length) && (
           <Card className="mb-5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[15px] font-semibold">💾 {t('backupDue')}</p>
