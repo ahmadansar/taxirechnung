@@ -106,8 +106,37 @@ export default function InvoiceNew() {
   const [busy, setBusy] = useState(false)
   const [templateNo, setTemplateNo] = useState('')
 
-  // ── prefill from ?customer= or ?from= (repeat invoice) ──
+  // ── prefill from ?customer= or ?from= (repeat invoice) or ?ride=1 (finished ride in the Pünktly app) ──
   useEffect(() => {
+    if (params.get('ride')) {
+      // Pünktly → "Rechnung erstellen": date, time, route, km, price (cents, gross), payment, driver, car, passengers, name
+      const g = (k: string) => (params.get(k) ?? '').slice(0, 300)
+      const km = parseKm(g('km'))
+      setTrip((tr) => ({
+        ...tr,
+        date: /^\d{4}-\d{2}-\d{2}$/.test(g('date')) ? g('date') : tr.date,
+        time: /^\d{2}:\d{2}$/.test(g('time')) ? g('time') : tr.time,
+        from: g('von'), to: g('nach'), km,
+        driver: g('fahrer').slice(0, 80), vehicle_plate: g('kennzeichen').slice(0, 20),
+        passengers: Number(g('pax')) > 0 ? Math.min(99, Number(g('pax'))) : null,
+      }))
+      setKmText(km != null ? String(km).replace('.', ',') : '')
+      const cents = Number(g('preis'))
+      if (cents > 0 && cents < 10_000_000) {
+        const rate = suggestTaxiRate(km, false)
+        setItems([{ ...newItem('Taxifahrt', rate), price: centsToInput(priceMode === 'net' ? grossToNet(cents, rate) : cents) }])
+      }
+      const pay = g('zahlung')
+      if (pay === 'cash' || pay === 'card' || pay === 'transfer' || pay === 'on_account') {
+        setPayment(pay)
+        setPaid(pay === 'cash' || pay === 'card')
+      }
+      if (g('name')) {
+        setMode('onetime')
+        setOneTime({ ...emptyCustomer, name: g('name').slice(0, 120) })
+        setSaveAsCustomer(false)
+      }
+    }
     store.listCustomers().then(async (list) => {
       setCustomers(list)
       const cid = params.get('customer')
