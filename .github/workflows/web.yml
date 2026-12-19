@@ -1,0 +1,49 @@
+# Builds the web app and uploads it to meinerechnungs.de (GoDaddy cPanel) over FTPS.
+# Runs after every push to main (only when the variables + secrets below exist) or by hand:
+# GitHub → Actions → "Website (meinerechnungs.de)" → Run workflow.
+# Repository variables (public values): VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_BANK_SYNC
+# Repository secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (cPanel FTP account limited to the meinerechnungs.de folder)
+name: Website (meinerechnungs.de)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'index.html', 'vite.config.ts', 'package-lock.json']
+
+concurrency: { group: web-deploy, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    if: ${{ github.repository == 'ahmadansar/taxirechnung' }}
+    steps:
+      - name: Ready to deploy?
+        id: ready
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$SERVER" ]; then echo "Variables/secrets not set yet – skipping (see the comment at the top)."; echo "go=no" >> "$GITHUB_OUTPUT"
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.ready.outputs.go == 'yes'
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.go == 'yes'
+        uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - if: steps.ready.outputs.go == 'yes'
+        run: npm ci
+      - if: steps.ready.outputs.go == 'yes'
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_BANK_SYNC: ${{ vars.VITE_BANK_SYNC }}
+        run: npm run build
+      - if: steps.ready.outputs.go == 'yes'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ./
