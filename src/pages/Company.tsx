@@ -289,7 +289,7 @@ export default function CompanyPage({ setup }: { setup?: boolean }) {
                   <Input {...txt('bank_name')} />
                 </Field>
               </div>
-              {!setup && (
+              {!setup && BANK_SYNC && (
                 <Field label={t('fintsProductId')} hint={t('fintsProductIdHint')}>
                   <Input id="fints-product-id" {...txt('fints_product_id')} autoComplete="off" className="font-mono" />
                 </Field>
