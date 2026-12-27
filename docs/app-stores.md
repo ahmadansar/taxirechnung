@@ -9,10 +9,10 @@ QR codes there, and both stores link to the privacy policy and the account-delet
 
 | | Android (Google Play) | iPhone (App Store) |
 |---|---|---|
-| Account | Play Console, personal, "Aventra Solutions" (25 USD once) | Apple Developer Program (99 EUR / year) |
+| Account | Play Console **organization** account of Ahmed & Sumbul GbR (transferred from the personal account, see A7) | Apple Developer Program (99 EUR / year) |
 | Built by | GitHub Actions → "Android app (Google Play)" | GitHub Actions → "iPhone app (App Store)" (Mac in the cloud) |
 | App ID | `de.meinerechnungs.app` (never change) | `de.meinerechnungs.app` (never change) |
-| Before going public | Closed test: 12 testers, 14 days in a row | Review only (TestFlight optional) |
+| Before going public | Google review (the 12-tester rule is only for new personal accounts) | Review only (TestFlight optional) |
 
 Store graphics and screenshots: `docs/play-store/`.
 
@@ -89,12 +89,12 @@ After about 5 minutes, open the finished run and download the artifact (a ZIP wi
 > Die App ist kostenlos und enthält keine Werbung und kein Tracking.
 > Neue Unternehmen werden nach der Registrierung vom Betreiber freigeschaltet.
 >
-> Anbieter: Ahmed & Sumbul GbR, Esslingen am Neckar – Impressum und Datenschutz in der App.
+> Anbieter: Ahmed & Sumbul GbR, Altbach – Impressum und Datenschutz in der App.
 
 **Graphics:** upload from `docs/play-store/`
 - App icon: `app_icon_512.png`
 - Feature graphic: `feature_graphic_1024x500.png`
-- Phone screenshots: the five `screenshot_*.png` files
+- Phone screenshots: the five `screenshot_*.png` files (new design, 27.12.2026)
 
 **Category:** Business · **Email:** `aventrasolutions2@gmail.com` · **Website:** https://meinerechnungs.de
 
@@ -135,7 +135,7 @@ Data that is **collected** (all: required, not optional, purpose **App functiona
 
 Do **not** tick location, photos, contacts, device IDs, app activity or diagnostics: the app collects none of them.
 
-## A5 – Closed test: 12 testers for 14 days (required for new personal accounts)
+## A5 – Closed test: 12 testers for 14 days (only personal accounts – not needed after the transfer, A7)
 
 1. **Test and release → Testing → Closed testing → Create track.**
 2. Under **Testers**, add a list of at least **12 Gmail addresses** (each tester needs an Android phone).
@@ -148,6 +148,11 @@ Do **not** tick location, photos, contacts, device IDs, app activity or diagnost
 
 After 14 days: **Dashboard → Apply for production**. Answer the questions about the test honestly.
 Google usually decides within about 7 days. Then create a production release with the newest `.aab`.
+
+## A7 – Transfer to the organization account of the GbR
+
+Step by step in the Pünktly repository: `docs/STORE.md` section 7. Short: new account verified → both registration transaction IDs →
+transfer request from the personal account → accept in the new one → upload the newest `.aab` + pictures → production release.
 
 ---
 
